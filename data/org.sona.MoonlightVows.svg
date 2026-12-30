@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Moonlight Vows</title>
+  <!-- Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later -->
+  <defs><clipPath id="r"><rect x="8" y="8" width="240" height="240" rx="52"/></clipPath><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1746"/><stop offset="1" stop-color="#8a3d72"/></linearGradient></defs>
+  <g clip-path="url(#r)">
+    <rect x="8" y="8" width="240" height="240" fill="url(#n)"/>
+    <circle cx="128" cy="108" r="78" fill="#fdf0d5"/>
+    <g fill="#fff"><circle cx="36" cy="44" r="3"/><circle cx="214" cy="36" r="4"/><circle cx="226" cy="150" r="3"/><circle cx="30" cy="160" r="3"/><circle cx="60" cy="22" r="2.5"/></g>
+    <!-- a heart -->
+    <path d="M128 150 C76 114 80 72 104 70 C118 69 126 80 128 88 C130 80 138 69 152 70 C176 72 180 114 128 150 Z" fill="#d9345a"/>
+    <!-- two rings -->
+    <circle cx="106" cy="194" r="32" fill="none" stroke="#ffd166" stroke-width="11"/>
+    <circle cx="150" cy="194" r="32" fill="none" stroke="#f4f1ff" stroke-width="11"/>
+    <path d="M129 171 A32 32 0 0 1 138 194" fill="none" stroke="#ffd166" stroke-width="11"/>
+  </g>
+</svg>

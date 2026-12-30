@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Moonlight Vows
+Comment=A romantic fantasy for adults: dates, a wedding, a family, role plays and games, played by ear. An accessible audio game.
+Exec=moonlight-vows
+Icon=org.sona.MoonlightVows
+Terminal=false
+Categories=Game;RolePlaying;Simulation;
+Keywords=love;romance;fantasy;dating;wedding;couple;trivia;word search;adult;audio game;accessible;blind;
