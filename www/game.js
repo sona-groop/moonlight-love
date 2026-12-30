@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Moonlight Vows: the heart of the game. Signing in, dates, talks, falling in love, the wedding, the home, the children,
+// Adult Love: the heart of the game. Signing in, dates, talks, falling in love, the wedding, the home, the children,
 // the Hall of Games, the role plays, and settings. The Linux, Windows and Android apps all use this same file.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 //
@@ -10,7 +10,7 @@
 // Events: { sound, pan, vol }  { say, who, urgent }  { status }  { track }  { hush }  { quit }  { loop, name, level }  { after }
 "use strict";
 var MV = (function () {
-var VERSION = "1.0.0", NAME = "Moonlight Vows", D = MVD, K = MVK, rng = K.rng, say = K.say, snd = K.snd, H = { hush: true };
+var VERSION = "1.1.0", NAME = "Adult Love", D = MVD, K = MVK, rng = K.rng, say = K.say, snd = K.snd, H = { hush: true };
 function help(t) { return { say: t, who: "help", urgent: true }; }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function low(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
@@ -384,7 +384,7 @@ function tales(G) { return Object.keys(G.store.players).sort(function (a, b) { r
 function pairName(P) { return P.name + " and " + P.love.name; }
 function taken(G, n) { for (var i in G.store.players) if (G.store.players[i].name.toLowerCase() === n.toLowerCase()) return "There is already a tale of " + n + ". Please type another name, or go back and sign in."; return ""; }
 function locked(t) { return [H, snd("bad"), help(t)]; }
-function signin(G, t) { G.P = null; G.run = null; G.live = null; if (!G.S.adult) { go(G, "gate"); return [H, { track: null }, say("This game is only for adults. Are you 18 or older?")]; } go(G, "signin", { note: t || "" }); return [H, G.S.music ? { track: "theme" } : { track: null }, say((t ? t + " " : "") + "Welcome to Moonlight Vows. " + (tales(G).length ? "Choose your love story, or start a new one." : "Start a new love story to begin."))]; }
+function signin(G, t) { G.P = null; G.run = null; G.live = null; if (!G.S.adult) { go(G, "gate"); return [H, { track: null }, say("This game is only for adults. Are you 18 or older?")]; } go(G, "signin", { note: t || "" }); return [H, G.S.music ? { track: "theme" } : { track: null }, say((t ? t + " " : "") + "Welcome to Adult Love. " + (tales(G).length ? "Choose your love story, or start a new one." : "Start a new love story to begin."))]; }
 function start(G) { var cur = G.store.players[G.store.current]; if (G.S.adult && cur && !cur.pin && G.S.stay) return signedIn(G, cur); return signin(G); }
 function signedIn(G, p) { G.P = p; G.run = null; G.store.current = G.store.last = p.id; dirty(G); return [{ track: null }].concat(home(G, pick(["l|There you are! I missed you.", "l|{you}! I was just thinking of you.", "l|Welcome back, you."]))); }
 function home(G, line) {
@@ -402,10 +402,10 @@ function view2(G) {
   if (L) return { id: "live", live: true, title: { search: "Word search: " + L.title, dance: "The starlight dance", flight: "Dragon flight", harp: "The moon harp" }[L.k], lines: L.k === "search" ? ["Find: " + L.places.map(function (x) { return x.w.toLowerCase(); }).join(", ") + "."] : [], items: K.buttons(L).map(function (b, i) { return { t: "button", label: b[0], act: "k:" + b[1], key: null, main: !i }; }).concat([{ t: "button", label: "Escape: stop", act: "k:escape", key: null }]), back: "games" };
   if (p.items) return { id: p.id, title: p.title, lines: p.lines, items: p.items.concat(p.told && p.told.some(function (e) { return e.say; }) && !/^(home|mixed)/.test(p.id) ? [B("Hear it again", "again", p.items.some(function (i) { return i.key === "r"; }) ? null : "r")] : []), back: p.back };
   switch (p.id) {
-    case "gate": return { id: "gate", title: "Moonlight Vows: for adults only", lines: ["Moonlight Vows is a love story for people who are 18 or older. It has flirting, kissing, and romantic role plays. Everybody in it is a grown-up."], items: [B("I am 18 or older", "adult", "1", true), B("I am younger than 18", "young", "2")] };
+    case "gate": return { id: "gate", title: "Adult Love: for adults only", lines: ["Adult Love is a love story for people who are 18 or older. It has flirting, kissing, and romantic role plays. Everybody in it is a grown-up."], items: [B("I am 18 or older", "adult", "1", true), B("I am younger than 18", "young", "2")] };
     case "young": return { id: "young", title: "See you later", lines: ["This game is only for adults. Please close it now. There are many other lovely games for you."], items: G.plat.canQuit ? [B("Close the game", "quit", "q", true), B("Back", "signinpage")] : [B("Back", "signinpage", null, true)], back: "signinpage" };
     case "signin": ids = tales(G); ids.forEach(function (id) { var x = G.store.players[id]; items.push(B("Open the love story of " + pairName(x) + ", " + low(D.STAGES[x.stage]) + (x.pin ? ", with a PIN" : ""), "signin:" + id, null, !items.length)); }); items.push(B("Start a new love story", "newname", "n", !items.length)); if (ids.length) items.push(B("Remove a love story", "removeplayers")); items.push(B("Settings", "settings", "s"), B("Help", "help", "h")); if (G.plat.canQuit) items.push(B("Quit", "quit", "q"));
-      return { id: "signin", title: "Moonlight Vows", lines: [p.note, "A romantic fantasy for two, for adults. Your progress is saved by itself, on this device."].filter(Boolean), items: items };
+      return { id: "signin", title: "Adult Love", lines: [p.note, "A romantic fantasy for two, for adults. Your progress is saved by itself, on this device."].filter(Boolean), items: items };
     case "pin": return { id: "pin", title: "Your PIN", lines: [p.note || "Type your PIN, then press Enter."], items: [entry("pin", "PIN", "", "pinok", { secret: true }), B("Open", "pinok", null, true), B("Back", "signinpage")], back: "signinpage" };
     case "newname": return { id: p.id, title: "A new love story: your name", lines: [p.note || "What is your name in this tale?"], items: [entry("name", "Your name", v.name, "newsex"), B("Next", "newsex", null, true), B("Back", "signinpage")], back: "signinpage" };
     case "newsex": return choose(p.id, "Who are you?", "Everybody in this tale is a grown-up.", sexes, "newcalling", "newname");
@@ -430,7 +430,7 @@ function view2(G) {
   }
   return { id: "none", title: NAME, lines: [], items: [B("Home", P ? "home" : "signinpage", null, true)], back: P ? "home" : "signinpage" };
 }
-var HELP = ["Moonlight Vows is a romantic fantasy for adults, 18 and older. Two people meet, go on dates, fall in love, marry, and build a life together. You can play all of it by ear.",
+var HELP = ["Adult Love is a romantic fantasy for adults, 18 and older. Two people meet, go on dates, fall in love, marry, and build a life together. You can play all of it by ear.",
   "Tab and Shift+Tab move between the buttons. Enter or Space presses one. Most buttons also have a letter or a number, which is said first. Escape goes back. R tells a page of the story again.", "On a phone, swipe and double tap with TalkBack, or just touch.",
   "On the first page, N always does what comes next. You can play the whole story with N and the number keys.",
   "On dates, every answer brings hearts. Every person has a style they like the most: bold, gentle or funny. Listen to what they say, and you will find it out. Hearts bring you from strangers to friends, to sweethearts, and to being madly in love.",
@@ -443,7 +443,7 @@ var HELP = ["Moonlight Vows is a romantic fantasy for adults, 18 and older. Two 
   "Two people can play together on one device. Turn it on under The two of you. Then you take turns with the questions and the choices.",
   "Your tale saves by itself, all the time, only on this device. Nothing goes over the internet. A PIN keeps other people out of your tale, but it does not encrypt the file. There is nothing to buy with real money.",
   "F1 is help. F2 turns the app voice on and off. F3 turns sounds on and off. F4 turns background sounds on and off.",
-  "Moonlight Vows " + VERSION + ". Copyright (C) 2026 Carol and Josh (jhdrummer3). Free software, GNU AGPL version 3 or later. All people in it are made up, and all of the lovers are adults."];
+  "Adult Love " + VERSION + ". Copyright (C) 2026 Carol and Josh (jhdrummer3). Free software, GNU AGPL version 3 or later. All people in it are made up, and all of the lovers are adults."];
 function settingsView(G) {
   var S = G.S, pl = G.plat, ck = function (label, k) { return { t: "check", label: label, value: S[k], act: "set:" + k }; }, items = [
     { t: "choose", label: "How hard the games are", options: Object.keys(LEVELS).map(function (k) { return [k, LEVELS[k]]; }), value: S.level, act: "level" }, ck("No rush: the live games wait for you", "noRush"), ck("Show the bedroom with its role plays", "bedroom"), ck("Stay signed in: open my tale at once, if it has no PIN", "stay"),
@@ -490,7 +490,7 @@ function act2(G, a, value, values) {
     case "help": go(G, "help"); return [H, help("Help. Escape goes back.")];
     case "settings": go(G, "settings"); return [H, help("Settings. Changes are saved by themselves.")];
     case "level": if (LEVELS[value]) S.level = value; dirty(G); return [];
-    case "set": if (typeof S[arg] === "boolean" && arg !== "adult") S[arg] = !!value; dirty(G); if (arg === "ambience" || arg === "sounds") G.sent = {}; return (arg === "speech" || arg === "voicesOn") && !value ? [H] : arg === "voicesOn" ? [say("Welcome to Moonlight Vows.")] : arg === "music" && !value ? [{ track: null }] : [];
+    case "set": if (typeof S[arg] === "boolean" && arg !== "adult") S[arg] = !!value; dirty(G); if (arg === "ambience" || arg === "sounds") G.sent = {}; return (arg === "speech" || arg === "voicesOn") && !value ? [H] : arg === "voicesOn" ? [say("Welcome to Adult Love.")] : arg === "music" && !value ? [{ track: null }] : [];
     case "setn": if (["voiceRate", "volume", "ambVolume"].indexOf(arg) >= 0 && +value > 0) S[arg] = +value; dirty(G); G.sent = {}; return arg === "volume" ? [snd("harp")] : arg === "voiceRate" ? [H, say("This is how fast I talk now.")] : [];
     case "voicekind": S.voiceKind = value; dirty(G); return [H, say("This is how we sound now.", "woman2")];
     case "voice": S.voices[arg] = value; dirty(G); return [H, say("Good evening. This is my voice.", arg)];

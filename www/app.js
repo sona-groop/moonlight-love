@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Moonlight Vows for Windows and Android (and a web browser, with the browser's voices).
+// Adult Love for Windows and Android (and a web browser, with the browser's voices).
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // The game, the sounds and the pictures are the same files the Linux app uses. This file only
 // draws the pages that game.js describes, plays the sounds, and speaks.
 "use strict";
 const $ = id => document.getElementById(id);
-const KEY = "moonlight-vows";
+const KEY = "moonlight-vows";   // the save keeps the name from before 1.1.0 (Moonlight Vows), so love stories are kept
 
 // ---- The host: Windows (Electron) or Android give us the AI voices -------------------------------------------
 const host = (() => {

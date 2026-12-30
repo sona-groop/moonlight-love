@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Moonlight Vows: speaks for the Linux app with the voice chosen for all your apps
+# Adult Love: speaks for the Linux app with the voice chosen for all your apps
 # (app_voices.py: Speech Dispatcher, or eSpeak NG). Used for help messages, and
 # for the characters when the Piper voices are not there.
 # It reads lines on standard input:
@@ -35,7 +35,7 @@ def done(ident):
 def tell_reader(text):
     """Hands TEXT to the running screen reader, as Sona's own programs do. True if it took it."""
     path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "sona-agent-speech.sock")
-    request = json.dumps({"kind": "alert", "text": text, "source": "Moonlight Vows", "pids": []})
+    request = json.dumps({"kind": "alert", "text": text, "source": "Adult Love", "pids": []})
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as reader:
             reader.settimeout(1.5)

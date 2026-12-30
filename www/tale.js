@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Moonlight Vows: everything that is told. The people, the dates, the talks, the wedding, the family, the role plays,
+// Adult Love: everything that is told. The people, the dates, the talks, the wedding, the family, the role plays,
 // and the questions and words of the games. For adults, 18 and older. Everybody who falls in love here is a grown-up.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3). All stories, riddles and rhymes are original.
 //

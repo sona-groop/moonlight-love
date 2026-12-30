@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Build Moonlight Vows for Android: cd mobile/android && nix-shell sdk.nix --run ./build.sh
-# Makes build/MoonlightVows.apk with the app from ../../www, signed with release.keystore.
+# Build Adult Love for Android: cd mobile/android && nix-shell sdk.nix --run ./build.sh
+# Makes build/AdultLove.apk with the app from ../../www, signed with release.keystore.
 # Keep release.keystore and its password file safe (they are not in git):
 # phones only accept updates signed with the same key.
 set -euo pipefail
 cd "$(dirname "$0")"
 BT=$ANDROID_HOME/build-tools/35.0.0
 JAR=$ANDROID_HOME/platforms/android-35/android.jar
-VERSION_CODE=${VERSION_CODE:-1}
-VERSION_NAME=${VERSION_NAME:-1.0.0}
+VERSION_CODE=${VERSION_CODE:-2}
+VERSION_NAME=${VERSION_NAME:-1.1.0}
 rm -rf build && mkdir -p build/gen build/classes build/dex build/assets
 cp -rL ../../www build/assets/www
 "$BT/aapt2" compile --dir res -o build/res.zip
@@ -28,9 +28,9 @@ if [ ! -f release.keystore ]; then
   chmod 600 release.keystore.password
   keytool -genkeypair -keystore release.keystore -storepass "$PASS" -keypass "$PASS" \
     -alias moonlightvows -keyalg RSA -keysize 3072 -validity 10000 \
-    -dname "CN=Moonlight Vows" >/dev/null 2>&1
+    -dname "CN=Adult Love" >/dev/null 2>&1
 fi
 "$BT/apksigner" sign --ks release.keystore --ks-key-alias moonlightvows \
-  --ks-pass file:release.keystore.password --out build/MoonlightVows.apk build/aligned.apk
-"$BT/apksigner" verify build/MoonlightVows.apk
-echo "Built build/MoonlightVows.apk"
+  --ks-pass file:release.keystore.password --out build/AdultLove.apk build/aligned.apk
+"$BT/apksigner" verify build/AdultLove.apk
+echo "Built build/AdultLove.apk"

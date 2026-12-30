@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Moonlight Vows. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// Adult Love. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // Plays whole tales: from strangers to fifty years of marriage with N alone, every date and every answer, every role play,
 // every game, one to four babies, two players, broken saves, and somebody who presses anything. Run: node tests/test_game.js
 "use strict";

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Moonlight Vows for Windows: shows the game (www) in a window that NVDA, JAWS and
+// Adult Love for Windows: shows the game (www) in a window that NVDA, JAWS and
 // Narrator can read, and runs the Piper AI voices for the characters and the narrator.
 // It never loads the game from the internet; only the voices are downloaded, once.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
 const { app, BrowserWindow, Menu, ipcMain, session } = require("electron");
 const path = require("path"), fs = require("fs"), os = require("os"), { spawn } = require("child_process");
+// The game was called Moonlight Vows before 1.1.0. Its love stories stay in that folder, so nobody loses one.
+app.setPath("userData", path.join(app.getPath("appData"), "Moonlight Vows"));
 if (!app.requestSingleInstanceLock()) app.quit();
 // Tests only (never set on a real computer): no sound at all, and a self-test.
 const TEST = process.env.BP_TEST === "1";
@@ -96,7 +98,7 @@ function piperNext() {
 async function synth(a) {
   const model = await voiceReady(a.voice);
   const text = String(a.text || "").replace(/\s+/g, " ").slice(0, 2000);
-  const out = path.join(os.tmpdir(), "moonlight-vows-" + process.pid + "-" + Math.random().toString(36).slice(2) + ".wav");
+  const out = path.join(os.tmpdir(), "adult-love-" + process.pid + "-" + Math.random().toString(36).slice(2) + ".wav");
   const rate = Math.max(0.5, Math.min(2, Number(a.rate) || 1));
   const args = ["--model", model, "--output_file", out, "--length_scale", String(1 / rate), "--sentence_silence", "0.15"];
   if (OLD_PIPER) await runOldPiper(args, model, text + "\n"); else await runPiper(args, text + "\n");
@@ -110,7 +112,7 @@ const methods = {
   shot: async a => { if (!TEST || !process.env.BP_SHOTS || !/^[\w-]+$/.test(a.name || "")) return false; const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(process.env.BP_SHOTS, a.name + ".png"), img.toPNG()); return true; }
 };
 ipcMain.handle("host", (_e, method, args) => { const f = methods[method]; if (!f) throw new Error("unknown"); return f(args || {}); });
-if (process.platform === "win32") app.setAppUserModelId("org.sona.MoonlightVows");
+if (process.platform === "win32") app.setAppUserModelId("org.sona.AdultLove");
 app.whenReady().then(() => {
   session.defaultSession.webRequest.onBeforeRequest((d, done) => done({ cancel: !/^(file|blob|data|devtools):/.test(d.url) }));
   session.defaultSession.setPermissionRequestHandler((_w, _p, done) => done(false));
@@ -118,7 +120,7 @@ app.whenReady().then(() => {
     { label: "&File", submenu: [{ role: "quit", label: "E&xit" }] },
     { label: "&View", submenu: [{ role: "zoomIn" }, { role: "zoomOut" }, { role: "resetZoom" }, { role: "togglefullscreen" }] }
   ]));
-  win = new BrowserWindow({ width: 1000, height: 860, title: "Moonlight Vows", icon: path.join(__dirname, "icon.ico"),
+  win = new BrowserWindow({ width: 1000, height: 860, title: "Adult Love", icon: path.join(__dirname, "icon.ico"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", e => e.preventDefault());

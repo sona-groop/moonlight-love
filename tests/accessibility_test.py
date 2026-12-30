@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Moonlight Vows. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Adult Love. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 # The listener of accessibility-test.sh. Run it only through that script: it makes the private folders first.
 import os, subprocess, sys, time
 T, D = os.environ["TEST_DIR"], os.environ["DISPLAY"]
@@ -38,7 +38,7 @@ def settle(s=0.35):
 def x(*a): return subprocess.run(["xdotool", *a], capture_output=True, text=True).stdout.strip()
 win = ""
 for _ in range(60):
-    settle(0.2); win = x("search", "--onlyvisible", "--name", "Moonlight Vows").split("\n")[0]
+    settle(0.2); win = x("search", "--onlyvisible", "--name", "Adult Love").split("\n")[0]
     if win: break
 assert win, "no window: " + open(T + "/log").read()[-500:]
 x("windowfocus", win); settle(1.5)
@@ -85,14 +85,14 @@ def end():
     log = open(T + "/log").read(); must("JS ERROR" not in log and "CRITICAL" not in log, "errors in the log: " + log[-600:]); app.terminate(); launcher.terminate()
     print("  focus messages for one Tab:", sorted(set(twice))); print("ACCESSIBILITY %s: %d checks, %d faults" % ("OK" if not bad else "NOT OK", n, len(bad))); sys.exit(1 if bad else 0)
 PART = os.environ.get("TEST_PART", "")   # 1: every page. 2: what happens on them. Nothing: both. So the two can run side by side
-look("for adults only"); h = press("1", 0.8); must(h and h[1].startswith("N. Start"), "after the gate, a new love story is first: " + str(h)); look("Moonlight Vows")
+look("for adults only"); h = press("1", 0.8); must(h and h[1].startswith("N. Start"), "after the gate, a new love story is first: " + str(h)); look("Adult Love")
 if PART != "2":
-    go("h", "Help"); back("Moonlight Vows"); go("s", "Settings")
+    go("h", "Help"); back("Adult Love"); go("s", "Settings")
     # A list with the arrows: open it, go down, choose; the new choice is heard
     tab_to(lambda q: q[1].startswith("How hard"), "how hard the games are"); old = lists()[0]
     heard.clear(); x("key", "space"); settle(0.5); x("key", "Down"); settle(0.3); x("key", "Return"); settle(0.5); new = lists()[0]; said = open(T + "/said").read()
     print("  a list:", new); must(new != old and new.startswith("How hard the games are, "), "choosing in a list works and is named: " + new); must("SAY " + new.split(", ", 1)[1][:12] in said, "the app voice says the entries of an open list: " + said[-300:])
-    back("Moonlight Vows")
+    back("Adult Love")
 go("n", "A new love story"); tab_to(lambda q: q[1] == "Your name", "the name"); x("type", "Ann"); settle(0.3); h = press("Return", 0.8); must(h and h[1].startswith("1. A woman"), "then who you are: " + str(h)); look("Who are you")
 for k, title in [("1", "What are you"), ("2", "Who will you fall in love with"), ("2", "What is your love"), ("1", "The name of your love")]: h = press(k, 0.8); must(h and h[1], "a place after " + k); look(title)
 tab_to(lambda q: q[1] == "Name of your love", "the name of the love"); x("type", "Rowan"); settle(0.3); h = press("Return", 0.8); must(h and h[1].startswith("1. As strangers"), "then the beginning: " + str(h)); look("Where does your tale begin"); h = press("2", 0.8); look("Who is playing"); h = press("1", 0.8); must(h and h[1].startswith("PIN"), "then the PIN: " + str(h)); h = press("Return", 0.8); print("  the tale:", h); must(h and h[1].startswith("N. Begin"), "the tale begins"); look("Once upon")

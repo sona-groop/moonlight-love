@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Starts Moonlight Vows from this folder (the Linux download from GitHub).
+# Starts Adult Love from this folder (the Linux download from GitHub).
 # If something it needs is missing, it first runs scripts/build-linux.sh, which
-# installs what is needed, adds the AI voice engine for the characters, and adds Moonlight Vows to the menu.
+# installs what is needed, adds the AI voice engine for the characters, and adds Adult Love to the menu.
 HERE=$(cd "$(dirname "$0")" && pwd)
 ready() {
   command -v gjs >/dev/null 2>&1 &&
@@ -12,12 +12,12 @@ ready() {
 if ready; then exec gjs "$HERE/linux/main.js" "$@"; fi
 if [ -z "${SONA_STARTER_RAN:-}" ]; then
   SONA_STARTER_RAN=1; export SONA_STARTER_RAN
-  echo "Moonlight Vows needs a few things first. Running the Linux installer."
+  echo "Adult Love needs a few things first. Running the Linux installer."
   bash "$HERE/scripts/build-linux.sh" || exit 1
-  for c in "$HOME/.local/bin/moonlight-vows" "$HOME/.nix-profile/bin/moonlight-vows"; do
+  for c in "$HOME/.local/bin/adult-love" "$HOME/.nix-profile/bin/adult-love"; do
     [ -x "$c" ] && exec "$c" "$@"
   done
   ready && exec gjs "$HERE/linux/main.js" "$@"
 fi
-echo "Moonlight Vows could not start. Run: bash \"$HERE/scripts/build-linux.sh\"" >&2
+echo "Adult Love could not start. Run: bash \"$HERE/scripts/build-linux.sh\"" >&2
 exit 1

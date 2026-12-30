@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Moonlight Vows: the games that run in real time, played by ear: the word search, the starlight dance, the dragon
+// Adult Love: the games that run in real time, played by ear: the word search, the starlight dance, the dragon
 // flight and the moon harp. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 //   MVK.search / dance / flight / harp (options) -> L     MVK.tick(L, seconds, busy) -> events     MVK.key(L, key) -> events
 //   MVK.buttons(L) -> [[label, key]]      MVK.autoKey(L) -> the key a perfect player would press now (for tests)

@@ -1,4 +1,4 @@
-# Moonlight Vows
+# Adult Love
 
 A romantic fantasy for two, for adults (18 and older), that you can play fully by ear. Two people meet in the
 realm of Everglow, go on dates, get to know each other, and fall madly in love. They plan their wedding and their
@@ -53,11 +53,11 @@ and all music are made by the game itself, uncompressed.
 
 Every release has:
 
-- Windows: `MoonlightVows-Setup.exe`, or `MoonlightVows-Windows.zip`.
-- Linux: `MoonlightVows-Linux-Installer.sh`. Run `bash MoonlightVows-Linux-Installer.sh`. It works on Arch, Debian,
+- Windows: `AdultLove-Setup.exe`, or `AdultLove-Windows.zip`.
+- Linux: `AdultLove-Linux-Installer.sh`. Run `bash AdultLove-Linux-Installer.sh`. It works on Arch, Debian,
   Ubuntu, Fedora and NixOS (Sona).
-- Android: `MoonlightVows.apk`.
-- Web: `MoonlightVows-Web.zip`. Unpack it, and open `index.html`.
+- Android: `AdultLove.apk`.
+- Web: `AdultLove-Web.zip`. Unpack it, and open `index.html`.
 
 ## Tests
 

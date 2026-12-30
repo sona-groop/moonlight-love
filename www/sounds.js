@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Moonlight Vows: the sounds. Every effect, every background and every tune is made here, by the game itself.
+// Adult Love: the sounds. Every effect, every background and every tune is made here, by the game itself.
 // All of it is uncompressed, at 48,000 samples a second in 24-bit stereo: nothing is squeezed into MP3 or OGG.
 // The Linux app saves the sounds as WAV files; Windows and Android use Web Audio.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-function MoonlightVowsSounds() {
+function AdultLoveSounds() {
 var RATE = 48000, PI2 = Math.PI * 2;
 function buf(sec) { var n = Math.max(1, Math.ceil(sec * RATE)); return { l: new Float32Array(n), r: new Float32Array(n) }; }
 var seed = 1;
@@ -90,7 +90,7 @@ function chirps(b, t0, dur, vol) { for (var t = t0; t < t0 + dur; t += 0.5 + rnd
 function roomTone(b, vol, f) { var lp = lowpass(f || 300); for (var i = 0; i < b.l.length; i++) { var v = lp(noise()) * vol; b.l[i] += v; b.r[i] += lp(noise()) * vol; } }
 function chime(notes, vol) { var b = buf(notes.length * 0.12 + 1.5); notes.forEach(function (m, k) { bell(b, k * 0.12, mtof(m), vol || 0.4, 0); }); return b; }
 
-// ---- Moonlight Vows ------------------------------------------------------------------------------------------
+// ---- Adult Love ------------------------------------------------------------------------------------------
 function fade(b, a, r) { var n = b.l.length; for (var i = 0; i < n; i++) { var k = Math.min(1, i / at(a)) * Math.min(1, (n - i) / at(r)); b.l[i] *= k; b.r[i] *= k; } return b; }
 function rainy(dur, vol) { var b = buf(dur), hp = highpass(1800), hr = highpass(1500); for (var i = 0; i < b.l.length; i++) { b.l[i] = hp(noise()) * vol; b.r[i] = hr(noise()) * vol; } for (var k = 0; k < dur * 60; k++) click(b, rnd() * dur, 1500 + rnd() * 4000, vol, rnd() * 2 - 1, 0.01); return b; }
 function windy(dur, vol, f0) { var b = buf(dur), bp = bandpass(f0, 1.5), lp = lowpass(500); for (var i = 0; i < b.l.length; i++) { var t = i / RATE; if (i % 64 === 0) bp.set(f0 * (1 + 0.5 * Math.sin(t * 1.1) + 0.2 * Math.sin(t * 2.7))); var v = (bp(noise()) * 1.2 + lp(noise()) * 0.7) * vol * (0.6 + 0.4 * Math.sin(t * 0.9 + 1)); put(b, i, v, 0.4 * Math.sin(t * 0.7)); } return b; }
@@ -199,5 +199,5 @@ function wavBytes(b) {
 var LOOPS = SOUND_NAMES.filter(function (n) { return /^amb_/.test(n); }), LOOP_SECONDS = { amb_garden: 11, amb_tavern: 11, amb_home: 9, amb_water: 11, amb_forest: 12, amb_sky: 12, amb_sea: 12, amb_bedroom: 16, amb_waltz: 24, amb_hall: 10 };
 return { RATE: RATE, SOUND_NAMES: SOUND_NAMES, LOOPS: LOOPS, LOOP_SECONDS: LOOP_SECONDS, GUIDE: GUIDE, make: make, wavBytes: wavBytes };
 }
-var MVS = MoonlightVowsSounds();
+var MVS = AdultLoveSounds();
 if (typeof module !== "undefined") module.exports = MVS;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Moonlight Vows for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// Adult Love for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // A romantic fantasy for two, for adults, played by ear. The game, the
 // sounds and the pictures are shared with Windows and Android (in ../www); this file draws the
 // pages the game describes, plays the sounds, and speaks with the Piper AI voices.
@@ -13,7 +13,7 @@ const System = imports.system;
 let Gst = null;
 try { imports.gi.versions.Gst = "1.0"; Gst = imports.gi.Gst; Gst.init(null); } catch (e) { Gst = null; }
 
-const APP_ID = "org.sona.MoonlightVows";
+const APP_ID = "org.sona.AdultLove";
 const HERE = GLib.path_get_dirname(System.programPath || System.programInvocationName);
 const WWW = GLib.getenv("BP_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
 const SILENT = !!GLib.getenv("BP_SILENT");            // tests: no speech, no sound
@@ -23,6 +23,7 @@ const { MVS, MV, MVDR } = (0, eval)(["tale.js", "sounds.js", "arcade.js", "game.
 const NAME = MV.NAME;
 
 // ---- Files -------------------------------------------------------------------------------------------
+// The game was called Moonlight Vows before 1.1.0. Love stories, voices and sounds stay in the moonlight-vows folders.
 const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), "moonlight-vows"]);
 const SAVE = GLib.build_filenamev([CONFIG_DIR, "save.json"]);
 const DATA_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), "moonlight-vows"]);
@@ -166,7 +167,7 @@ class Sounds {
 }
 
 // ---- The people's voices: Piper AI voices ------------------------------------------------
-const session = new Soup.Session({ timeout: 60, user_agent: "MoonlightVows/" + MV.VERSION });
+const session = new Soup.Session({ timeout: 60, user_agent: "AdultLove/" + MV.VERSION });
 function download(url, path) {
   return new Promise((resolve, reject) => {
     const msg = Soup.Message.new("GET", url); if (!msg) { reject(new Error("bad address")); return; }
