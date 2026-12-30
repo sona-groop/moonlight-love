@@ -6,3 +6,4 @@ windows/build/
 windows/cache/
 linux/__pycache__/
 dist/
+developer-code.txt

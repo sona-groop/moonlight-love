@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adult Love for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// Moonlight Love for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // A romantic fantasy for two, for adults, played by ear. The game, the
 // sounds and the pictures are shared with Windows and Android (in ../www); this file draws the
 // pages the game describes, plays the sounds, and speaks with the Piper AI voices.
@@ -13,17 +13,17 @@ const System = imports.system;
 let Gst = null;
 try { imports.gi.versions.Gst = "1.0"; Gst = imports.gi.Gst; Gst.init(null); } catch (e) { Gst = null; }
 
-const APP_ID = "org.sona.AdultLove";
+const APP_ID = "org.sona.MoonlightLove";
 const HERE = GLib.path_get_dirname(System.programPath || System.programInvocationName);
 const WWW = GLib.getenv("BP_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
 const SILENT = !!GLib.getenv("BP_SILENT");            // tests: no speech, no sound
 const TEST_AUDIO = !!GLib.getenv("BP_TEST_AUDIO");    // tests: real voices, but every sound goes to a silent output
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
-const { MVS, MV, MVDR } = (0, eval)(["tale.js", "sounds.js", "arcade.js", "game.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") + "\n;({ MVS, MV, MVDR })");
+const { MVD, MVS, MV, MVDR } = (0, eval)(["tale.js", "life.js", "sounds.js", "arcade.js", "game.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") + "\n;({ MVD, MVS, MV, MVDR })");
 const NAME = MV.NAME;
 
 // ---- Files -------------------------------------------------------------------------------------------
-// The game was called Moonlight Vows before 1.1.0. Love stories, voices and sounds stay in the moonlight-vows folders.
+// The game was called Moonlight Vows before 1.1.0, and Adult Love before 2.0.0. Love stories, voices and sounds stay in the moonlight-vows folders.
 const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), "moonlight-vows"]);
 const SAVE = GLib.build_filenamev([CONFIG_DIR, "save.json"]);
 const DATA_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), "moonlight-vows"]);
@@ -167,7 +167,7 @@ class Sounds {
 }
 
 // ---- The people's voices: Piper AI voices ------------------------------------------------
-const session = new Soup.Session({ timeout: 60, user_agent: "AdultLove/" + MV.VERSION });
+const session = new Soup.Session({ timeout: 60, user_agent: "MoonlightLove/" + MV.VERSION });
 function download(url, path) {
   return new Promise((resolve, reject) => {
     const msg = Soup.Message.new("GET", url); if (!msg) { reject(new Error("bad address")); return; }
@@ -447,7 +447,7 @@ class Win {
           // The app voice says each entry you move to in the open list (a screen reader does that by itself).
           c.connect("select", () => { if (menu.get_mapped() && this.S.speech && this.S.speakMenus && it.options[k]) this.speaker.say(it.options[k][1], true, this.S.rate); }); }); } } catch (e) { /* older GTK */ }
         combo.connect("changed", () => this.act(it.act, combo.get_active_id()));
-        row.pack_start(l, false, false, 0); row.pack_start(combo, false, false, 0); node = row; target = combo;
+        row.pack_start(l, false, false, 0); row.pack_start(combo, false, false, 0); node = row; target = combo; if (it.first && !focus) focus = combo;
       } else if (it.t === "entry") {
         const row = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 4 }), e = new Gtk.Entry({ max_length: it.max || 30, visibility: !it.secret, text: it.value || "" }), l = new Gtk.Label({ label: it.label, xalign: 0 });
         l.set_mnemonic_widget(e); this.name(e, it.label); if (it.secret) e.set_input_purpose(Gtk.InputPurpose.PIN);
@@ -480,6 +480,7 @@ class Win {
   }
   onFocus(w) {
     if (!w || this.quiet || !this.S.speech || !this.S.speakMenus || (this.view && this.view.live)) return;
+    w = w.get_ancestor(Gtk.ComboBoxText) || w;   // in a list, GTK gives the focus to a nameless button inside it
     const acc = w.get_accessible(); let t = acc ? Atk.Object.prototype.get_name.call(acc) || "" : "";
     if (w instanceof Gtk.CheckButton) t += w.get_active() ? ", on" : ", off";
     if (w instanceof Gtk.ComboBoxText) t += ", " + (w.get_active_text() || "");
@@ -520,13 +521,13 @@ async function selfTest(w) {
     for (let i = 0; i < 60000 && G.live === L; i++) { fast(); let k = MV.autoKey(G); if (k && L.k === "harp" && L.right > 4) k = k === "left" ? "right" : "left"; if (k && (L.k === "search" || L.t > 1)) { if (L.right === 1 || (L.lines && L.lines.length === 1)) await shot("f7-" + name); w.run(MV.key(G, k)); } for (let j = 1; j < speed && G.live === L; j++) w.run(MV.tick(G, 0.015, false)); rounds = Math.max(rounds, ...Object.values(w.sounds.loops).map(l => l.rounds || 0)); await pause(L.k === "search" ? 1 : 10); }
     must(G.live !== L, name + " ends"); must(w.view.id === "gameend", name + " has a result"); must(w.frames > frames, "the picture moves"); fast();
   };
-  await shot("f0-gate"); press(/^1\. I am 18/); await shot("f0-signin"); press(/^N\. Start/); type("name", "Ann"); press(/^Next/); press(/A woman/); press(/bard/); await shot("f1-love"); press(/A man/); press(/Knight/); type("lname", "Rowan"); press(/^Next/); press(/strangers/); press(/I play alone/); type("pin", "12"); press(/^Begin/);
+  await shot("f0-gate"); press(/^1\. I am 18/); await shot("f0-signin"); press(/^N\. Start/); type("name", "Ann"); press(/^Next/); press(/A woman/); press(/bard/); must(w.view.id === "newlook", "your looks"); await shot("f0-looks"); press(/^R\. Surprise/); press(/^N\. That is me/); await shot("f1-love"); press(/A man/); press(/Knight/); type("lname", "Rowan"); press(/^Next/); press(/^R\. Surprise/); press(/^N\. That is Rowan/); press(/strangers/); press(/I play alone/); type("pin", "12"); press(/^Begin/);
   must(G.P && G.P.name === "Ann" && G.P.love.name === "Rowan", "a tale"); await shot("f1-begin"); await hear(); fast(); press(/^N\. Begin/); await shot("f2-home");
-  for (let i = 0; i < 900 && G.P.stage < 5; i++) { const v = w.view.id; fast(); await shot("f3-" + v); must(w.win.get_focus(), "a focus on " + v); if (v === "home") { if (G.P.coins < 200) G.P.coins = 900; w.run(MV.key(G, "n")); } else if (v === "vows") press(/^1\. /); else { const k = Math.max(0, w.view.items.findIndex(x => x.main)); if (w.widgets[k] instanceof Gtk.Button) w.widgets[k].clicked(); else press(/./); } await pause(2); } must(G.P.stage === 5, "married"); fast();
-  w.act("honeymoon:1"); w.act("home1:tree"); w.act("future"); await shot("f4-future"); w.act("family"); press(/^H\. Have/); press(/Quadruplets/); w.act("listen"); await shot("f4-four"); for (let i = 0; i < 9; i++) { w.act("pass:1"); fast(); } must(G.P.birth && G.P.birth.length === 4, "four babies"); w.act("naming"); await shot("f4-names"); type("baby0", "Marigold"); press(/^These are/); must(G.P.kids.length === 4 && G.P.kids[0].n === "Marigold", "named"); w.act("family"); await shot("f4-family"); fast();
-  w.act("bedroom"); await shot("f5-bedroom"); press(/^1\. /); press(/^1\. /); press(/^2\. /); await shot("f5-play"); press(/^1\. /); press(/^2\. /); must(w.view.id === "fade", "the door closes"); fast(); w.act("own"); press(/^Go on/); press(/^2\. /); type("line", "I sing for you"); press(/^Say it/); await shot("f5-own"); press(/^Blow out/); must(G.P.badges.author, "an own role play"); fast(); w.act("bedroom"); press(/^K\. The costume closet/); await shot("f5-closet"); press(/^1\. Silk/); await shot("f5-rack"); press(/^1\. /); press(/^1\. I wear/); press(/^N\. Play/); press(/^1\. /); press(/^1\. /); press(/^2\. /); press(/^1\. /); press(/^2\. /); must(w.view.id === "rpundress", "the costume comes off"); await shot("f5-undress"); press(/^2\. /); must(w.view.id === "fade", "and the door closes"); fast();
+  for (let i = 0; i < 900 && G.P.stage < 5; i++) { const v = w.view.id; fast(); await shot("f3-" + v); must(w.win.get_focus(), "a focus on " + v); if (v === "home") { w.run(MV.key(G, "n")); } else if (v === "vows") press(/^1\. /); else { const k = Math.max(0, w.view.items.findIndex(x => x.main)); if (w.widgets[k] instanceof Gtk.Button) w.widgets[k].clicked(); else press(/./); } await pause(2); } must(G.P.stage === 5, "married"); fast();
+  w.act("honeymoon"); await shot("f4-honeymoon"); for (let i = 0; i < 5; i++) press(/^2\. /); must(G.P.honey, "the honeymoon"); w.act("home1:tree"); w.act("decor"); press(/^1\. The bedroom/); await shot("f4-themes"); for (const t of ["1", "3", "5", "8"]) { w.act("theme:" + t); await shot("f4-theme" + t); } press(/^1\. Yes/); press(/^3\. /); press(/^2\. /); must(G.P.rooms.bedroom, "decorated"); await shot("f4-room"); press(/^1\. Buy/); for (const q of ["living", "kitchen", "bath", "dining", "nursery", "music", "garden"]) { if (!MVD.ROOMS.some(z => z[0] === q)) continue; w.act("themes:" + q); w.act("theme:" + q.length); w.act("taketheme"); w.act("color:" + q.length); w.act("light:" + q.length % 3); await shot("f4-room-" + q); } w.act("future"); await shot("f4-future"); w.act("family"); press(/^H\. Have/); press(/Quadruplets/); w.act("doctors"); press(/^3\. /); must(w.view.id === "doctor", "the doctor"); await shot("f4-doctor"); press(/^3\. Ask/); G.P.belly.crave = 1; w.act("craving"); press(/^2\. /); must(w.view.id === "craved", "the craving"); w.act("listen"); await shot("f4-four"); for (let i = 0; i < 9; i++) { w.act("pass:1"); fast(); } must(G.P.birth && G.P.birth.length === 4, "four babies"); w.act("naming"); await shot("f4-names"); type("baby0", "Marigold"); press(/^These are/); must(G.P.kids.length === 4 && G.P.kids[0].n === "Marigold", "named"); w.act("family"); await shot("f4-family"); fast();
+  w.act("bedroom"); await shot("f5-bedroom"); press(/^1\. /); press(/^1\. /); press(/^2\. /); await shot("f5-play"); press(/^1\. /); press(/^2\. /); must(w.view.id === "rpdoor", "the door asks"); press(/^2\. Go all/); press(/^1\. /); press(/^1\. /); must(w.view.id === "fade" && G.P.badges.way, "all the way"); G.S.way = "close"; fast(); w.act("own"); press(/^Go on/); press(/^2\. /); type("line", "I sing for you"); press(/^Say it/); await shot("f5-own"); press(/^Blow out/); must(G.P.badges.author, "an own role play"); fast(); w.act("bedroom"); press(/^K\. The costume closet/); await shot("f5-closet"); press(/^1\. Silk/); await shot("f5-rack"); press(/^1\. /); press(/^1\. I wear/); press(/^N\. Play/); press(/^1\. /); press(/^1\. /); press(/^2\. /); press(/^1\. /); press(/^2\. /); must(w.view.id === "rpundress", "the costume comes off"); await shot("f5-undress"); press(/^2\. /); must(w.view.id === "fade", "and the door closes"); fast();
   for (const n of ["search:love", "dance", "flight", "harp"]) { w.act("play:" + n); await play(n.split(":")[0]); } w.act("play:dance"); await pause(60); w.run(MV.key(G, "escape")); must(!G.live, "Escape stops the dance");
-  for (const a of ["triviapage", "trivia:all", "riddles", "mixed", "pairs", "card:0", "potion", "drop:1", "dare", "dare:truth", "dare:dice", "words", "sounds", "shop", "talk", "facts", "letter", "book", "badges", "about", "help", "settings", "home"]) { w.act(a); fast(); await shot("f8-" + a.replace(":", "-")); }
+  for (const a of ["triviapage", "trivia:all", "riddles", "mixed", "pairs", "card:0", "match", "mcard:0", "todo", "do:ride", "do:ride-1", "money", "progress", "looks", "potion", "drop:1", "dare", "dare:truth", "dare:dice", "words", "sounds", "shop", "talk", "facts", "letter", "book", "badges", "about", "help", "settings", "home"]) { w.act(a); fast(); await shot("f8-" + a.replace(":", "-")); }
   press(/^V\. Save/); must(GLib.file_test(SAVE, GLib.FileTest.EXISTS), "saved"); w.S.contrast = true; w.S.large = true; w.act("talk"); await shot("f9-contrast"); w.S.contrast = false; w.S.large = false; w.act("signout"); await shot("f9-signin"); must(!G.P && w.win.get_focus() === w.widgets[0] && /^Open the love story of Ann and Rowan/.test(w.widgets[0].get_label()), "the tale is first"); w.widgets[0].clicked(); type("pin", "99"); press(/^Open/); must(!G.P, "a wrong PIN"); type("pin", "12"); press(/^Open/); must(G.P && G.P.kids.length === 4, "signed in again"); fast();
   must(!w.errors, "errors in the game's clock"); if (TEST_AUDIO) must(rounds > 0 || speed > 1, "the background sound goes round");
   print("SELFTEST OK stage " + G.P.stage + ", " + G.P.kids.length + " children, " + Object.keys(G.P.badges).length + " badges, " + w.booth.spoken + " lines spoken, the background sound went round " + rounds + " times");

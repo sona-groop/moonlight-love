@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Adult Love Linux installer. Download it from the GitHub release page, then run:
-#   bash AdultLove-Linux-Installer.sh
-# It downloads the newest AdultLove-Linux.tar.gz and installs Adult Love for you,
+# Moonlight Love Linux installer. Download it from the GitHub release page, then run:
+#   bash MoonlightLove-Linux-Installer.sh
+# It downloads the newest MoonlightLove-Linux.tar.gz and installs Moonlight Love for you,
 # with a menu entry. It works on Arch, Debian, Ubuntu, Fedora and NixOS (Sona).
 # It asks for your password with sudo only if something the app needs is missing.
 set -euo pipefail
-ASSET=AdultLove-Linux.tar.gz
+ASSET=MoonlightLove-Linux.tar.gz
 say() { printf '%s\n' "$*"; }
-[ "$(uname -s)" = Linux ] || { say "This installer is for Linux. Windows has AdultLove-Setup.exe on the release page."; exit 1; }
+[ "$(uname -s)" = Linux ] || { say "This installer is for Linux. Windows has MoonlightLove-Setup.exe on the release page."; exit 1; }
 command -v curl >/dev/null || { say "curl is missing. Install curl, then run this again."; exit 1; }
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/adult-love-install.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/moonlight-love-install.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
-say "Downloading the newest Adult Love for Linux."
+say "Downloading the newest Moonlight Love for Linux."
 # Every copy of the app on GitHub is asked for its newest release, and the newest of them all is used,
 # so a copy that is behind (one not yet updated) never wins. If no copy answers, the first that has the file is used.
-REPOS="sona-groop/adult-love carol-weeks/adult-love jhdrummer3/adult-love jhdrummer3/adult-love-carol"
+REPOS="sona-groop/moonlight-love carol-weeks/moonlight-love jhdrummer3/moonlight-love jhdrummer3/moonlight-love-carol"
 GITHUB=${INSTALLER_GITHUB:-https://github.com}
 best=""; best_tag=""
 for repo in $REPOS; do
@@ -31,4 +31,4 @@ done
 [ -n "$got" ] || { say "Could not download $ASSET from GitHub. Check the internet connection and try again."; exit 1; }
 tar xzf "$WORK/$ASSET" -C "$WORK"
 say "Installing."
-bash "$WORK/AdultLove/scripts/build-linux.sh"
+bash "$WORK/MoonlightLove/scripts/build-linux.sh"

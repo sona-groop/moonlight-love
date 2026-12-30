@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Adult Love. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Moonlight Love. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 # Checks that many lines asked for at once never start more than two Piper programs, on Linux and
 # Windows. A stand-in takes Piper's place; nothing is spoken and no window opens.
 #   nix-shell -p gjs nodejs --run 'bash tests/piper-limit-test.sh'

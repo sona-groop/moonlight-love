@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Adult Love: makes every sound as an uncompressed 24-bit, 48,000 Hz stereo WAV file, in the
+// Moonlight Love: makes every sound as an uncompressed 24-bit, 48,000 Hz stereo WAV file, in the
 // background, so the game never has to wait. Usage: gjs makesounds.js <sound folder> <www folder>
 // It reads lines: MAKE <name>  (now, please)   KEEP <name>  (it is still used). It ends when its input ends.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).

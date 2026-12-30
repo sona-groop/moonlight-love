@@ -1,4 +1,4 @@
-# Adult Love
+# Moonlight Love
 
 A romantic fantasy for two, for adults (18 and older), that you can play fully by ear. Two people meet in the
 realm of Everglow, go on dates, get to know each other, and fall madly in love. They plan their wedding and their
@@ -11,20 +11,27 @@ The game asks for your age first. Everybody who falls in love in it is a grown-u
 
 - You choose who you are, and who you fall in love with: women, men, or neither, each with one of six callings,
   such as bard, dragon rider, or captain of a flying ship.
+- Make your own people: hair and its color, eyes, skin, height, body, clothes, scent, and anything special you can
+  think of. The game tells you what you both look like, and the pictures show it.
 - Begin as strangers, already madly in love, or already married.
-- Twelve dates, from the Lantern Market to breakfast on a cloud. Your answers matter: some hearts love a bold word,
+- Twenty dates, from the Lantern Market to breakfast on a cloud, and four ways to get there. Your answers matter: some hearts love a bold word,
   some a gentle one, and some love to laugh.
+- Ten things to do together, from a day at the spa to a night in a tent, each with choices.
 - Talks with twelve questions, a quiz about each other, presents, and love letters.
-- The big question, a wedding with nine things to decide and your own vows, and a honeymoon.
-- A home, ten dreams for your future, and a memory book that keeps it all.
-- Children: one, twins, triplets or quadruplets. Nine moons, a silver shell to hear the heartbeats, names, bedtime
+- The big question, and a wedding as you dream it: nine things to decide, a dream book with eight more, your own
+  ideas everywhere, and vows that both of you can write. Then a honeymoon, planned step by step.
+- A home, and eight rooms to decorate. Choose one of ten themes, a color and the light, hear and see what the room
+  looks like, and buy things for it.
+- Ten dreams for your future, and a memory book that keeps it all.
+- Children: one, twins, triplets or quadruplets. Nine moons, four doctors to choose from with news at
+  every visit, cravings in the middle of the night, a silver shell to hear the heartbeats, names, bedtime
   stories, and the years in which they grow up.
 
 ## Behind the bedroom door
 
 When the two are madly in love, there are eight role plays, in three moods, and you can write your own. It is all in
-words: flirting, kissing, undressing, closeness. Then the door closes, and the rest is left to you. H slows down and S stops,
-always. The bedroom can be hidden in Settings.
+words: flirting, kissing, undressing, closeness. Then you decide: close the door, or go all the way, in a love scene like in
+a romance novel. H slows down and S stops, always. In Settings, you can choose one of the two for good, or hide the bedroom.
 
 The costume closet holds 30 shameless costumes, for either of the two: silk and lace, leather and latex, creatures of the
 night, naughty uniforms, and barely anything. You can make up your own, or let the closet surprise you both. The role
@@ -32,8 +39,10 @@ plays know what you wear, and at the end, somebody has to take it off. There are
 
 ## The Hall of Games
 
-Trivia with 78 questions, a word search by ear, mixed-up words, a live dance, a dragon flight, the moon harp, pairs of
-sounds, a love potion, riddles, and truth or dare for couples. The games pay coins for the wedding and the house.
+Trivia with 110 questions, an adult trivia and an adult matching game, a word search by ear, mixed-up words, a live dance, a dragon flight, the moon harp, pairs of
+sounds, a love potion, riddles, and truth or dare for couples. The games pay dollars.
+
+Every love story starts with 800,000 dollars of play money. There is nothing to buy with real money.
 
 In the word search, the arrow keys read the letters. Space marks the first and the last letter of a word. W says the
 words that are left, 1 reads the row, 2 reads the column, and H gives a hint.
@@ -45,7 +54,7 @@ Escape goes back, and R tells a page again. F1 help, F2 app voice, F3 sounds, F4
 
 You can play alone, or side by side with your partner, taking turns. Several people can have a tale on one device,
 each with a PIN if they like. The PIN keeps others out of the tale in the game; it does not encrypt the file.
-Everything stays on your device. There is nothing to buy.
+Everything stays on your device.
 
 ## Voices and sounds
 
@@ -57,11 +66,11 @@ and all music are made by the game itself, uncompressed.
 
 Every release has:
 
-- Windows: `AdultLove-Setup.exe`, or `AdultLove-Windows.zip`.
-- Linux: `AdultLove-Linux-Installer.sh`. Run `bash AdultLove-Linux-Installer.sh`. It works on Arch, Debian,
+- Windows: `MoonlightLove-Setup.exe`, or `MoonlightLove-Windows.zip`.
+- Linux: `MoonlightLove-Linux-Installer.sh`. Run `bash MoonlightLove-Linux-Installer.sh`. It works on Arch, Debian,
   Ubuntu, Fedora and NixOS (Sona).
-- Android: `AdultLove.apk`.
-- Web: `AdultLove-Web.zip`. Unpack it, and open `index.html`.
+- Android: `MoonlightLove.apk`.
+- Web: `MoonlightLove-Web.zip`. Unpack it, and open `index.html`.
 
 ## Tests
 

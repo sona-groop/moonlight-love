@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Adult Love. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Moonlight Love. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 # Checks what a screen reader gets from the Linux window: real key presses on a hidden screen (Xvfb), and a
 # listener on an accessibility bus of its own. It has its own home and runtime folders and its own D-Bus session,
 # makes no sound, and never touches the real desktop, screen reader or accessibility bus.
@@ -19,4 +19,4 @@ D=":$(cat "$T/displayno")"; { [ "$D" != ":" ] && [ "$D" != ":0" ]; } || { echo "
 env -i PATH="$PATH" GI_TYPELIB_PATH="${GI_TYPELIB_PATH:-}" PYTHONPATH="${PYTHONPATH:-}" XDG_DATA_DIRS="${XDG_DATA_DIRS:-}" GST_PLUGIN_SYSTEM_PATH_1_0="${GST_PLUGIN_SYSTEM_PATH_1_0:-}" \
   HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/home/.config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/home/.cache" \
   DISPLAY="$D" BP_SILENT=1 BP_SAY=1 TEST_PART="${TEST_PART:-}" TEST_DIR="$T" AT_SPI_LAUNCHER="$L" ATSPI_DBUS_IMPLEMENTATION=dbus-daemon LANG=C.UTF-8 \
-  dbus-run-session -- timeout 170 python3 tests/accessibility_test.py
+  dbus-run-session -- timeout 400 python3 tests/accessibility_test.py

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Adult Love. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Moonlight Love. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 # Runs the Linux game's self-test on a hidden screen (Xvfb), with its own home, config and
 # runtime folders and its own D-Bus session. It never touches the real desktop, screen reader
 # or accessibility bus. With BP_TEST_AUDIO=1 and BP_PIPER set, the real voices speak,
