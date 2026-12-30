@@ -23,8 +23,12 @@ The game asks for your age first. Everybody who falls in love in it is a grown-u
 ## Behind the bedroom door
 
 When the two are madly in love, there are eight role plays, in three moods, and you can write your own. It is all in
-words: flirting, kissing, closeness. Then the door closes, and the rest is left to you. H slows down and S stops,
+words: flirting, kissing, undressing, closeness. Then the door closes, and the rest is left to you. H slows down and S stops,
 always. The bedroom can be hidden in Settings.
+
+The costume closet holds 30 shameless costumes, for either of the two: silk and lace, leather and latex, creatures of the
+night, naughty uniforms, and barely anything. You can make up your own, or let the closet surprise you both. The role
+plays know what you wear, and at the end, somebody has to take it off. There are no pictures of the costumes, only words.
 
 ## The Hall of Games
 

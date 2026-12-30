@@ -10,7 +10,7 @@
 // Events: { sound, pan, vol }  { say, who, urgent }  { status }  { track }  { hush }  { quit }  { loop, name, level }  { after }
 "use strict";
 var MV = (function () {
-var VERSION = "1.1.0", NAME = "Adult Love", D = MVD, K = MVK, rng = K.rng, say = K.say, snd = K.snd, H = { hush: true };
+var VERSION = "1.2.0", NAME = "Adult Love", D = MVD, K = MVK, rng = K.rng, say = K.say, snd = K.snd, H = { hush: true };
 function help(t) { return { say: t, who: "help", urgent: true }; }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function low(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
@@ -41,7 +41,7 @@ function fillSettings(s) {
 function newPlayer(name, pin) {
   var id = "p" + Date.now().toString(36) + Math.floor(rng() * 1e6).toString(36);
   return { id: id, name: name, sex: "woman", calling: "bard", love: { name: "Rowan", sex: "man", calling: "knight", fav: {} }, two: false, pin: pin ? hash(id + pin) : 0, hearts: 0, stage: 0, coins: 40, dates: {}, nd: 0, known: {}, mine: {}, wed: {}, vow: "", ring: false, honey: "", wedMoon: -1,
-    moon: 0, home: "", dreams: {}, kids: [], belly: null, birth: null, gifted: false, wrote: false, tips: 0, plays: {}, cnt: {}, badges: {}, seen: {}, log: [], made: Date.now() };
+    moon: 0, home: "", dreams: {}, kids: [], belly: null, birth: null, gifted: false, wrote: false, tips: 0, plays: {}, closet: [], wear: {}, worn: {}, cnt: {}, badges: {}, seen: {}, log: [], made: Date.now() };
 }
 function isNum(x, a, b) { return typeof x === "number" && x >= a && x <= b; }
 function fixPlayer(p) {
@@ -52,7 +52,8 @@ function fixPlayer(p) {
   ["hearts", "coins", "moon", "nd"].forEach(function (n) { if (!isNum(p[n], 0, 1e9)) p[n] = 0; }); if (!isNum(p.stage, 0, 5)) p.stage = 0; p.stage = Math.floor(p.stage);
   for (k in p.wed) if (!by(D.WEDDING, k) || !by(D.WEDDING, k)[3][p.wed[k]]) delete p.wed[k]; if (p.home && !by(D.HOMES, p.home)) p.home = "";
   p.kids = p.kids.filter(function (c) { return c && typeof c.n === "string" && isNum(c.born, -1e6, 1e9); }); p.kids.forEach(function (c) { c.n = cap(clean(c.n)) || "Star"; if (c.sex !== "girl") c.sex = "boy"; c.nature = c.nature || "sunny"; c.gift = c.gift || D.GIFTS[0]; });
-  if (p.belly && !(isNum(p.belly.n, 1, 4) && isNum(p.belly.m, 0, 9))) p.belly = null; if (p.birth && !(Array.isArray(p.birth) && p.birth.length > 0 && p.birth.length < 5)) p.birth = null; p.log = p.log.filter(function (x) { return x && typeof x.t === "string" && x.t; }); p.log.forEach(function (x) { if (!isNum(x.m, 0, 1e9)) x.m = 0; x.t = clean(x.t, 600); }); p.birthNames = null; if (p.birth) p.birth = p.birth.map(function (s) { return s === "girl" ? "girl" : "boy"; }); if (p.belly && ["you", "love", "tree"].indexOf(p.belly.who) < 0) p.belly.who = "tree"; p.kids.forEach(function (c) { if (typeof c.nature !== "string") c.nature = "sunny"; if (typeof c.gift !== "string") c.gift = D.GIFTS[0]; }); p.vow = clean(p.vow, 200); return p;
+  if (p.belly && !(isNum(p.belly.n, 1, 4) && isNum(p.belly.m, 0, 9))) p.belly = null; if (p.birth && !(Array.isArray(p.birth) && p.birth.length > 0 && p.birth.length < 5)) p.birth = null; p.log = p.log.filter(function (x) { return x && typeof x.t === "string" && x.t; }); p.log.forEach(function (x) { if (!isNum(x.m, 0, 1e9)) x.m = 0; x.t = clean(x.t, 600); }); p.birthNames = null; if (p.birth) p.birth = p.birth.map(function (s) { return s === "girl" ? "girl" : "boy"; }); if (p.belly && ["you", "love", "tree"].indexOf(p.belly.who) < 0) p.belly.who = "tree"; p.kids.forEach(function (c) { if (typeof c.nature !== "string") c.nature = "sunny"; if (typeof c.gift !== "string") c.gift = D.GIFTS[0]; }); p.vow = clean(p.vow, 200);
+  p.closet = p.closet.filter(function (t) { return typeof t === "string" && clean(t, 80) && grownUp(t); }).map(function (t) { return clean(t, 80); }).slice(0, 9); ["you", "love"].forEach(function (w) { if (typeof p.wear[w] !== "string" || !costume(p, p.wear[w])) p.wear[w] = ""; }); for (k in p.worn) if (!by(D.COSTUMES, k)) delete p.worn[k]; return p;
 }
 function newGame(store, plat) {
   store = obj(store); store.settings = fillSettings(store.settings); store.players = obj(store.players);
@@ -346,21 +347,65 @@ function fam(G, id) { var P = G.P, f = by(D.FAMILY, id), l = f ? P.kids.filter(f
 // ---- The bedroom: role plays in words, for two grown-ups. Kissing, closeness, and then the door closes -------------------------------------------------------------------
 function bedroomOpen(G) { return !!(G.P && G.S.bedroom && G.P.stage >= 3); }
 // Only grown-ups in here, also in what people write themselves.
-function grownUp(t) { t = String(t).toLowerCase(); if (/\b(child|children|kids?|teens?|teenagers?|minors?|under ?age|school ?(girl|boy|kid)s?|pre ?teen|toddler|infant|daughter|son|stepson|stepdaughter|niece|nephew|little (girl|boy)|loli|shota|pupil|cheerleader)\b/.test(t)) return false; var m, re = /\b(\d{1,2})[ -]*(years?|yrs?|y\/?o)\b/g; while ((m = re.exec(t))) if (+m[1] < 18) return false; return !/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)[ -]years?[ -]old\b/.test(t); }
+function grownUp(t) { t = String(t).toLowerCase(); if (/\b(child|children|kids?|teens?|teenagers?|minors?|under ?age|school[ -]?(girl|boy|kid|uniform|dress|skirt|clothes)s?|pre[ -]?teens?|toddlers?|infants?|daughter|son|stepson|stepdaughter|niece|nephew|little (girl|boy)|loli|shota|pupils?|cheerleaders?)\b/.test(t)) return false; var m, re = /\b(\d{1,2})[ -]*(years?|yrs?|y\/?o)\b/g; while ((m = re.exec(t))) if (+m[1] < 18) return false; return !/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)[ -]years?[ -]old\b/.test(t); }
 function refuse(G) { G.run = null; return scene(G, "refuse", "No", ["l|No. That does not belong in here. This is only for the two of us, and we are both grown-ups."], [B("Back", bedroomOpen(G) ? "bedroom" : "home", "b", true)], { pic: "home", amb: "amb_home" }); }
 function bedroom(G) {
   var P = G.P; if (!bedroomOpen(G)) return act2(G, "home"); G.run = null;
-  return scene(G, "bedroom", "Behind the bedroom door", ["#door", pick(["l|There you are. Lock the door. Who are we tonight?", "l|I hoped you would come. What shall we play?", "n|One candle, a soft bed, and {love}, who looks at you and smiles."])], D.PLAYS.map(function (p, i) { return B(p.name, "rp:" + p.id, String(i + 1), !i); }).concat([B("Write your own role play", "own", "w"), B("The dice of love, for the two of you", "dare:dice", "i"), B("Just hold each other", "cuddle", "c"), B("Home", "home", "b")]), { pic: "bedroom", amb: "amb_bedroom" });
+  return scene(G, "bedroom", "Behind the bedroom door", ["#door", pick(["l|There you are. Lock the door. Who are we tonight?", "l|I hoped you would come. What shall we play?", "n|One candle, a soft bed, and {love}, who looks at you and smiles."])], D.PLAYS.map(function (p, i) { return B(p.name, "rp:" + p.id, String(i + 1), !i); }).concat([B("The costume closet", "closet", "k"), B("Write your own role play", "own", "w"), B("The dice of love, for the two of you", "dare:dice", "i"), B("Just hold each other", "cuddle", "c"), B("Home", "home", "b")]), { pic: "bedroom", amb: "amb_bedroom" });
 }
+// ---- The costume closet ----
+function costume(P, id) { var m = /^own(\d+)$/.exec(id || ""), t; if (m) { t = P.closet[+m[1]]; return t ? [id, "own", t, "You made this one up yourselves: " + t + ".", "You made this up? For me? You have a wonderful, wicked mind. Turn around."] : null; } return by(D.COSTUMES, id) || null; }
+function wearing(P) {
+  var y = costume(P, P.wear.you), l = costume(P, P.wear.love), n = function (c) { return (c[1] === "fantasy" || c[1] === "uniform" || c[0] === "commander" ? " is " : " wears ") + (c[1] === "own" ? c[2] : low(c[2])); };
+  return !y && !l ? "" : (y ? "{you}" + n(y) : "") + (y && l ? ", and " : "") + (l ? "{love}" + n(l) : "") + ".";
+}
+var ROOM = { back: "closet", pic: "bedroom", amb: "amb_bedroom" };
+function closet(G) {
+  var P = G.P, w; if (!bedroomOpen(G)) return act2(G, "home"); G.run = null; w = wearing(P);
+  return scene(G, "closet", "The costume closet", ["#door", w ? "n|" + w : pick(["l|Oh, this closet. Not one thing in here is decent. Who dresses up first?", "l|Pick something for me. Or for you. Something that we could never wear outside."])], D.RACKS.map(function (r, i) { return B(r[1], "rack:" + r[0], String(i + 1), !i); }).concat(P.closet.length ? [B("Your own creations", "rack:own", "6")] : [], [B("Make up your own costume", "sew", "w"), B("Surprise us both", "dressup", "r")], w ? [B("Play in these costumes", "bedroom", "p"), B("Hang everything back", "hangup", "t")] : [], [B("Back to the bedroom", "bedroom", "b")]), Object.assign({}, ROOM, { back: "bedroom" }));
+}
+function rack(G, id) {
+  var P = G.P, r = by(D.RACKS, id), l; if (!bedroomOpen(G)) return act2(G, "home");
+  l = id === "own" ? P.closet.map(function (t, i) { return costume(P, "own" + i); }) : D.COSTUMES.filter(function (c) { return c[1] === id; }); if (!l.length) return closet(G);
+  return scene(G, "rack", r ? r[1] : "Your own creations", ["n|You push the hangers aside, one after the other."], l.map(function (c, i) { return B(cap(c[2]), "costume:" + c[0], i < 9 ? String(i + 1) : null, !i); }).concat([B("Back to the closet", "closet", "b")]), ROOM);
+}
+function hanger(G, id) {
+  var P = G.P, c = costume(P, id); if (!bedroomOpen(G)) return act2(G, "home"); if (!c) return closet(G);
+  return scene(G, "costume", cap(c[2]), ["n|" + c[3]], [B("I wear it", "wearit:" + id + "-you", "1", true), B("{love} wears it".replace("{love}", P.love.name), "wearit:" + id + "-love", "2"), B("Back to the hangers", "rack:" + c[1], "b")].concat(c[1] === "own" ? [B("Throw it away", "unsew:" + id, "t")] : []), Object.assign({}, ROOM, { back: "rack:" + c[1] }));
+}
+function wearIt(G, arg) {
+  var P = G.P, a = arg.split("-"), c = costume(P, a[0]), w = a[1] === "love" ? "love" : "you", ev; if (!bedroomOpen(G)) return act2(G, "home"); if (!c) return closet(G);
+  P.wear[w] = c[0]; if (c[1] !== "own") P.worn[c[0]] = 1; dirty(G);
+  ev = scene(G, "worn", cap(c[2]), w === "you" ? ["n|You step out from behind the curtain. {love} puts the wine down, and misses the table.", "l|" + c[4]] : ["n|{love} steps out from behind the curtain.", pick(D.MODEL[c[1]])], [B("Play in these costumes", "bedroom", "n", true), B(w === "you" ? "Now something for " + P.love.name : "Now something for me", "closet", "c"), B("Take it off again", "takeoff:" + w, "t"), B("Back to the bedroom", "bedroom", "b")], ROOM).concat(snd("heartbeat", 0, 0.5));
+  return Object.keys(P.worn).length >= 10 ? ev.concat(badge(G, "closet")) : ev;
+}
+function dressUp(G) {
+  var P = G.P, l; if (!bedroomOpen(G)) return act2(G, "home"); l = rng.shuffle(D.COSTUMES.map(function (c) { return c[0]; })); P.wear.you = l[0]; P.wear.love = l[1]; P.worn[l[0]] = P.worn[l[1]] = 1; dirty(G);
+  return scene(G, "worn", "A surprise for both of you", ["n|You both reach into the closet with closed eyes, and get dressed back to back. Then you turn around.", "n|" + wearing(P), "n|{you}: " + low(costume(P, l[0])[3]), "n|{love}: " + low(costume(P, l[1])[3]), "l|" + costume(P, l[0])[4]], [B("Play in these costumes", "bedroom", "n", true), B("Close your eyes, and try again", "dressup", "r"), B("Back to the closet", "closet", "b")], ROOM).concat(snd("sparkle"), Object.keys(P.worn).length >= 10 ? badge(G, "closet") : []);
+}
+function sew(G, cmd, arg, values) {
+  var P = G.P, t, i; if (!bedroomOpen(G)) return act2(G, "home");
+  if (cmd === "unsew") { i = +String(arg).slice(3); if (P.closet[i]) { P.closet.splice(i, 1); ["you", "love"].forEach(function (w) { var m = /^own(\d+)$/.exec(P.wear[w]); if (m) P.wear[w] = +m[1] === i ? "" : "own" + (+m[1] > i ? m[1] - 1 : +m[1]); }); dirty(G); } return closet(G); }
+  if (cmd === "sew") return P.closet.length >= 9 ? [snd("bad"), help("Nine costumes of your own fit into the closet. Throw one away first.")] : scene(G, "sew", "Make up your own costume", ["l|Needle, thread, and no shame. What shall it be?"], [{ t: "entry", id: "costume", label: "Describe the costume", max: 80, submit: "sewok", value: "a leopard mask, and very little else" }, B("Sew it", "sewok", null, true), B("Back to the closet", "closet")], ROOM);
+  t = clean(values.costume, 80).replace(/[.!?\s]+$/, ""); if (!t) return [snd("bad"), help("Describe the costume first.")]; if (!grownUp(t)) return refuse(G); if (P.closet.length >= 9) return closet(G); P.closet.push(t); dirty(G); return hanger(G, "own" + (P.closet.length - 1));
+}
+// The last step before the door closes, if somebody wears a costume.
+function undress(G, before, id) {
+  var P = G.P, r = G.run, w = P.wear, y = w.you !== "nothing" && !!costume(P, w.you), l = w.love !== "nothing" && !!costume(P, w.love); if (id === "married" || r.undone || !(y || l)) return fade(G, before, id);
+  r.undo = D.UNDRESS[y && l ? "both" : y ? "you" : "love"]; r.fid = id;
+  return scene(G, "rpundress", "The costumes", before.concat(["n|" + wearing(P) + " Not for much longer."]), r.undo.map(function (x, i) { return B(fill(P, x[0]), "undress:" + i, String(i + 1), !i); }).concat(calm()), { back: "stop", pic: "bedroom", amb: "amb_bedroom" });
+}
+function undressOpt(G, i) { var r = G.run, o; if (!bedroomOpen(G) || !r || !r.undo || !(o = r.undo[+i])) return []; r.undone = true; return fade(G, [o[1]], r.fid); }
+
 function moodPage(G, act, title) { return scene(G, "mood", title, ["l|How do you want it tonight?"], Object.keys(D.MOODS).map(function (m, i) { return B(D.MOODS[m], act + m, String(i + 1), !i); }).concat([B("Back", "bedroom", "b")]), { back: "bedroom", pic: "bedroom", amb: "amb_bedroom" }); }
 function rp(G, arg) {
   var a = arg.split("-"), p = by(D.PLAYS, a[0]), P = G.P; if (!bedroomOpen(G)) return act2(G, "home"); if (!p) return bedroom(G); if (!D.MOODS[a[1]]) return moodPage(G, "rp:" + p.id + "-", p.name);
   if (a[2] === undefined) return scene(G, "role", p.name, ["l|" + { tender: "Slowly, then. I like that.", playful: "Oh, you will regret that. I am very good at this.", bold: "Then come here. Quickly." }[a[1]] + " And who are you?"], p.roles.map(function (r, i) { return B(r, "rp:" + a[0] + "-" + a[1] + "-" + i, String(i + 1), !i); }).concat([B("Back", "bedroom", "b")]), { back: "bedroom", pic: "bedroom", amb: "amb_bedroom" });
-  var r = a[2] === "1" ? 1 : 0; G.run = { rp: p, mood: a[1], role: r, b: 0 }; return rpBeat(G, [p.open, "y|" + p.first[r], "l|" + p.first[1 - r]]);
+  var r = a[2] === "1" ? 1 : 0; G.run = { rp: p, mood: a[1], role: r, b: 0 }; return rpBeat(G, [p.open].concat(p.id !== "married" && wearing(P) ? ["n|And tonight, " + wearing(P)] : [], ["y|" + p.first[r], "l|" + p.first[1 - r]]));
 }
 function calm() { return [B("Slow down, and just hold me", "slow", "h"), B("Stop here", "stop", "s")]; }
 function rpBeat(G, before) {
-  var P = G.P, r = G.run, b = r.rp.beats[r.b], o = { back: "stop", pic: "bedroom", amb: "amb_bedroom" }; if (!b) return fade(G, before, r.rp.id);
+  var P = G.P, r = G.run, b = r.rp.beats[r.b], o = { back: "stop", pic: "bedroom", amb: "amb_bedroom" }; if (!b) return undress(G, before, r.rp.id);
   return scene(G, "rp" + r.b, r.rp.name, before.concat([b[0]]), chooser(P, r.b).concat(b[1].map(function (x, i) { return B(fill(P, x[0]), "rpopt:" + i, String(i + 1), !i); }), calm()), o);
 }
 function rpOpt(G, i) { var r = G.run, o; if (!bedroomOpen(G) || !r || !r.rp || !r.rp.beats[r.b] || !(o = r.rp.beats[r.b][1][+i])) return []; r.b++; return rpBeat(G, [o[1], pick(D.REPLIES[r.mood])]); }
@@ -372,8 +417,8 @@ function own(G, cmd, values) {
   var P = G.P, r = G.run, v; if (!bedroomOpen(G)) return act2(G, "home"); var o = { back: "stop", pic: "bedroom", amb: "amb_bedroom" };
   if (cmd === "own") { G.run = null; return scene(G, "own", "Write your own role play", ["l|Oh, I love it when you make something up. Where are we, and who are we?"], [{ t: "entry", id: "where", label: "Where does it happen?", max: 80, value: "a cabin in the snow" }, { t: "entry", id: "me", label: "Who are you?", max: 60, value: "a famous singer" }, { t: "entry", id: "them", label: "Who is " + P.love.name + "?", max: 60, value: "a secret admirer" }, B("Go on", "ownmood", null, true), B("Back", "bedroom")], Object.assign(o, { back: "bedroom" })); }
   if (cmd === "ownmood") { v = { where: clean(values.where, 80) || "a room with one candle", me: clean(values.me, 60) || "a stranger", them: clean(values.them, 60) || "another stranger" }; if (!grownUp(v.where + " " + v.me + " " + v.them)) return refuse(G); G.run = { own: v, turn: 0 }; return moodPage(G, "ownstart:", "Write your own role play"); }
-  if (!r || !r.own) return bedroom(G); if (cmd.slice(0, 9) === "ownstart:") { r.mood = D.MOODS[cmd.slice(9)] ? cmd.slice(9) : "tender"; return ownPage(G, ["n|The place: " + r.own.where + ". {you} is " + r.own.me + ". {love} is " + r.own.them + ".", P.two ? "n|You take turns now. {you} begins." : "l|I am ready. You begin."]); }
-  if (cmd === "ownend") return fade(G, [], "own"); v = clean(values.line, 200); if (!v) return [snd("bad"), help("Write what you say or do first.")]; if (!grownUp(v)) return refuse(G); r.turn++;
+  if (!r || !r.own) return bedroom(G); if (cmd.slice(0, 9) === "ownstart:") { r.mood = D.MOODS[cmd.slice(9)] ? cmd.slice(9) : "tender"; return ownPage(G, ["n|The place: " + r.own.where + ". {you} is " + r.own.me + ". {love} is " + r.own.them + "." + (wearing(P) ? " " + wearing(P) : ""), P.two ? "n|You take turns now. {you} begins." : "l|I am ready. You begin."]); }
+  if (cmd === "ownend") return undress(G, [], "own"); v = clean(values.line, 200); if (!v) return [snd("bad"), help("Write what you say or do first.")]; if (!grownUp(v)) return refuse(G); r.turn++;
   return ownPage(G, P.two ? [(r.turn % 2 ? "y|" : "l|") + v] : ["y|" + v, pick(D.REPLIES[r.mood].filter(function (x) { return x !== r.lastSaid; }))]);
 }
 function ownPage(G, lines) { var P = G.P, r = G.run, who = P.two && r.turn % 2 ? P.love.name : P.name; r.lastSaid = lines[lines.length - 1]; return scene(G, "ownline" + r.turn, "Your own role play", lines, [{ t: "entry", id: "line", label: (P.two ? who + ", what" : "What") + " do you say or do?", max: 200, submit: "ownsay" }, B("Say it", "ownsay", null, true)].concat(r.turn ? [B("Blow out the candle, and close the door", "ownend")] : [], calm().map(function (b) { return B(b.label.slice(3), b.act); })), { back: "stop", pic: "bedroom", amb: "amb_bedroom" }); }
@@ -439,7 +484,7 @@ var HELP = ["Adult Love is a romantic fantasy for adults, 18 and older. Two peop
   "The word search is a grid of letters. The arrow keys read them to you. Press Space on the first and on the last letter of a word. W tells the words that are left, 1 reads the row, 2 reads the column, and H gives a hint. In the live games, R tells you what to press, P is pause, and Escape stops.",
   "When you are engaged, you plan the wedding: nine things to decide, and your vows, in your own words if you like. Then you marry.",
   "When you are married, you can have children: one, or up to four at once. The mother carries them for nine moons. If there is no woman in the couple, the old Cradle Tree brings them. You name them, and watch them grow up.",
-  "When you are madly in love, the bedroom door opens. There are eight role plays, and you can write your own. You choose the mood and the part you play. H always slows down, and S always stops, and nobody minds. The tale flirts and kisses, and then the door closes: the rest is left to you. In Settings, you can hide the bedroom.",
+  "When you are madly in love, the bedroom door opens. There are eight role plays, and you can write your own. The costume closet hangs full of shameless costumes, for you and for your love, and you can make up your own. What you wear is part of the role play. You choose the mood and the part you play. H always slows down, and S always stops, and nobody minds. The tale flirts, kisses and undresses, and then the door closes: the rest is left to you. In Settings, you can hide the bedroom.",
   "Two people can play together on one device. Turn it on under The two of you. Then you take turns with the questions and the choices.",
   "Your tale saves by itself, all the time, only on this device. Nothing goes over the internet. A PIN keeps other people out of your tale, but it does not encrypt the file. There is nothing to buy with real money.",
   "F1 is help. F2 turns the app voice on and off. F3 turns sounds on and off. F4 turns background sounds on and off.",
@@ -516,7 +561,7 @@ function act3(G, cmd, arg, value, values) {
     case "wedding": return wedding(G); case "wed": return wed(G, arg); case "wedpick": g = arg.split("-"); return wed(G, g[0], g[1]); case "vows": return vows(G); case "vowok": return setVow(G, values.vow); case "vowpick": return setVow(G, D.VOWS[+arg]); case "ceremony": return ceremony(G, arg); case "honeymoon": return honeymoon(G, arg || undefined);
     case "homes": return homes(G); case "home1": return buyHome(G, arg); case "future": return future(G); case "dream": return dream(G, arg); case "pass": return passPage(G, clamp(+arg || 1, 1, 12));
     case "family": return family(G); case "baby": return baby(G, arg); case "listen": return listen(G); case "naming": return naming(G); case "named": return named(G, values); case "fam": return fam(G, arg);
-    case "bedroom": return bedroom(G); case "rp": return rp(G, arg); case "rpopt": return rpOpt(G, arg); case "own": case "ownmood": case "ownsay": case "ownend": return own(G, cmd, values); case "ownstart": return own(G, cmd + ":" + arg, values); case "slow": case "cuddle": return gently(G, false); case "stop": return gently(G, true);
+    case "bedroom": return bedroom(G); case "closet": return closet(G); case "rack": return rack(G, arg); case "costume": return hanger(G, arg); case "wearit": return wearIt(G, arg); case "dressup": return dressUp(G); case "hangup": case "takeoff": if (bedroomOpen(G)) { if (cmd === "hangup" || arg !== "love") P.wear.you = ""; if (cmd === "hangup" || arg === "love") P.wear.love = ""; dirty(G); } return closet(G); case "sew": case "sewok": case "unsew": return sew(G, cmd, arg, values); case "undress": return undressOpt(G, arg); case "rp": return rp(G, arg); case "rpopt": return rpOpt(G, arg); case "own": case "ownmood": case "ownsay": case "ownend": return own(G, cmd, values); case "ownstart": return own(G, cmd + ":" + arg, values); case "slow": case "cuddle": return gently(G, false); case "stop": return gently(G, true);
     case "two": P.two = !!value; dirty(G); return [help(P.two ? "You are two now, and take turns." : "The game plays " + P.love.name + " now.")];
     case "nopin": P.pin = 0; dirty(G); G.pv++; return [help("The PIN is gone.")];
     case "aboutok": n = clean(values.name); t = clean(values.lname); if (!n || !t) { go(G, "about", { note: "Both of you need a name." }); return locked("Both of you need a name."); } for (j in G.store.players) if (j !== P.id && G.store.players[j].name.toLowerCase() === n.toLowerCase()) { go(G, "about", { note: "There is already a tale of " + n + "." }); return locked("There is already a tale of " + n + "."); } P.name = n; P.love.name = t; g = String(values.pin || "").trim(); if (g) P.pin = hash(P.id + g); dirty(G); return home(G).concat(help("Saved: " + pairName(P) + "."));
