@@ -10,7 +10,7 @@
 // Events: { sound, pan, vol }  { say, who, urgent }  { status }  { track }  { hush }  { quit }  { loop, name, level }  { after }
 "use strict";
 var MV = (function () {
-var VERSION = "2.3.0", NAME = "Moonlight Love", D = MVD, K = MVK, rng = K.rng, say = K.say, snd = K.snd, H = { hush: true };
+var VERSION = "2.4.0", NAME = "Moonlight Love", D = MVD, K = MVK, rng = K.rng, say = K.say, snd = K.snd, H = { hush: true };
 function help(t) { return { say: t, who: "help", urgent: true }; }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function low(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
@@ -43,7 +43,7 @@ function fillSettings(s) {
 function newPlayer(name, pin) {
   var id = "p" + Date.now().toString(36) + Math.floor(rng() * 1e6).toString(36);
   return { id: id, name: name, sex: "woman", calling: "bard", love: { name: "Rowan", sex: "man", calling: "knight", fav: {} }, two: false, pin: pin ? hash(id + pin) : 0, hearts: 0, stage: 0, coins: START, rich: 1, look: {}, llook: {}, special: "", lspecial: "", rooms: {}, acts: {}, wedown: {}, lvow: "", doc: "", craved: 0, dates: {}, nd: 0, known: {}, mine: {}, wed: {}, vow: "", ring: false, honey: "", wedMoon: -1,
-    moon: 0, home: "", dreams: {}, kids: [], belly: null, birth: null, gifted: false, wrote: false, tips: 0, plays: {}, closet: [], wear: {}, worn: {}, cnt: {}, badges: {}, lv: 1, goal: null, seen: {}, log: [], made: Date.now() };
+    moon: 0, home: "", dreams: {}, kids: [], belly: null, birth: null, gifted: false, wrote: false, tips: 0, plays: {}, closet: [], wear: {}, worn: {}, cnt: {}, badges: {}, lv: 1, goal: null, quest: null, qday: 0, qbest: 0, streak: 0, seen: {}, log: [], made: Date.now() };
 }
 function isNum(x, a, b) { return typeof x === "number" && x >= a && x <= b; }
 function fixPlayer(p) {
@@ -60,6 +60,7 @@ function fixPlayer(p) {
   p.closet = p.closet.filter(function (t) { return typeof t === "string" && clean(t, 80) && grownUp(t); }).map(function (t) { return clean(t, 80); }).slice(0, 9); ["you", "love"].forEach(function (w) { if (typeof p.wear[w] !== "string" || !costume(p, p.wear[w])) p.wear[w] = ""; }); for (k in p.worn) if (!by(D.COSTUMES, k)) delete p.worn[k];
   // A tale from before there were levels begins at the level that fits its love, and nobody loses anything
   p.lv = isNum(lv, 1, LEVELS_ALL + 1) ? Math.floor(lv) : LV_AT[p.stage]; if (p.stage === 5) p.lv = Math.max(p.lv, ALTAR); else p.lv = Math.min(p.lv, ALTAR); if (p.stage === 4) p.lv = Math.max(p.lv, ASK_AT);
+  ["qday", "qbest", "streak"].forEach(function (n) { p[n] = isNum(p[n], 0, 1e7) ? Math.floor(p[n]) : 0; }); k = p.quest; p.quest = k && typeof k === "object" && typeof k.k === "string" && Object.prototype.hasOwnProperty.call(D.QUESTS, k.k) && isNum(k.day, 0, 1e7) && isNum(k.from, 0, 1e9) ? { day: Math.floor(k.day), k: k.k, n: D.QUESTS[k.k][2], from: Math.min(k.from, total(p, k.k)), done: k.done ? 1 : 0 } : null;
   k = p.goal; p.goal = k && typeof k === "object" && (PLAYFUL.indexOf(k.k) >= 0 || /^(hearts|room|dream)$/.test(k.k)) && isNum(k.n, 1, 100) && isNum(k.from, 0, 1e9) ? { k: k.k, n: Math.floor(k.n), from: Math.min(k.from, total(p, k.k)) } : null; return p;
 }
 function fixLook(p, k, name) { var l = {}, old = obj(p[k]); D.LOOKS.forEach(function (x) { var v = old[x[0]]; l[x[0]] = typeof v === "number" && x[2][v] !== undefined ? v : hash(name + x[0]) % x[2].length; }); p[k] = l; }
@@ -94,6 +95,7 @@ function scene(G, id, title, lines, items, o) {
   o = o || {}; var P = G.P, ev = [H], ls = [], g0;
   // A game that reached the goal of the level says so, and then the way home is the first button
   if (/^(gameend|quizend)$/.test(id) && (g0 = goalOf(G)) && g0.k !== "stage" && goalAt(P, g0) >= g0.n) { lines = lines.concat(["n|That was the goal of level " + P.lv + ". Your prize is waiting at home."]); items.forEach(function (b) { b.main = b.act === "home"; }); }
+  if (/^(gameend|quizend)$/.test(id) && P.quest && !P.quest.done && goalAt(P, P.quest) >= P.quest.n) { lines = lines.concat(["n|That was the daily quest! Its prize is waiting at home."]); items.forEach(function (b) { b.main = b.act === "home"; }); }
   lines = lines.map(function (l) { return l.charAt(0) === "#" ? l : l.slice(0, 2) + fill(P, l.slice(2), o.words); });
   var used = {}, cues = 0; lines.forEach(function (l, i) { var c; if (l.charAt(0) === "#") { used[l.slice(1)] = 1; ev.push(ls.length ? { after: l.slice(1) } : snd(l.slice(1))); } else {
     // The narrator mentions something? Then you hear it: at most three in a scene, and never one of them twice. Not in a quiz: it could give the answer away.
@@ -170,6 +172,31 @@ function levels(G, note) {
 }
 function newGoal(G) {   // somebody does not like this one? Then the next one in the list
   var P = G.P, g, i, k, j; climb(G); g = goalOf(G); if (!g || /^(known|stage|plan|vow)$/.test(g.k)) return levels(G); i = PLAYFUL.indexOf(g.k); for (j = 1; j <= PLAYFUL.length; j++) { k = PLAYFUL[(i + j + PLAYFUL.length) % PLAYFUL.length]; if (k !== g.k && possible(G, { k: k, n: 1 })) break; } setGoal(P, k); dirty(G); return levels(G, "Here is another goal.");
+}
+
+// ---- The daily quest: one a day, by the clock of this device --------------------------------------------------------------------
+// P.quest: { day, k, n, from, done }. P.streak: days in a row, P.qday: the last day a quest was done. A clock that is turned back brings no new quest.
+function today(G) { var t = G.plat.now ? G.plat.now() : Date.now(); return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000); }
+function newQuest(G, day, not) {
+  var P = G.P, l = Object.keys(D.QUESTS).filter(function (k) { return possible(G, { k: k, n: 1 }); }), i = hash(P.id + "q" + day) % l.length, k = l[i]; if (not) k = l[(l.indexOf(not) + 1) % l.length];
+  P.quest = { day: day, k: k, n: D.QUESTS[k][2], from: total(P, k), done: 0 }; dirty(G); return P.quest;
+}
+function questOf(G) { var P = G.P, q = P.quest, d = today(G); return !q || d > q.day || (!q.done && !possible(G, q)) ? newQuest(G, q ? Math.max(d, q.day) : d) : q; }
+function inARow(G) { return G.P.qday >= G.P.quest.day - 1 ? G.P.streak : 0; }
+function questPrize(s) { return 3000 + 2000 * Math.min(s, 7) + (s % 7 ? 0 : 50000); }
+// Looks if the quest is done, pays the prize, and brings the new one on a new day. Gives back what is told on the first page.
+function questNews(G) {
+  var P = G.P, q = P.quest, old, m, s, out = []; if (q && !q.done && possible(G, q) && goalAt(P, q) >= q.n) {
+    P.streak = s = P.qday === q.day - 1 ? P.streak + 1 : 1; q.done = 1; P.qday = q.day; P.qbest = Math.max(P.qbest, s); m = questPrize(s); P.coins += m; P.hearts += s % 7 ? 2 : 10; bump(G, "quests"); dirty(G);
+    out = ["#sparkle", "n|The daily quest is done: " + low(D.QUESTS[q.k][0]) + ". You get " + coins(m) + " and " + (s % 7 ? 2 : 10) + " hearts." + (s > 1 ? " That is " + s + " days in a row." : ""), s % 7 ? pick(D.QUEST_DONE) : "e|Seven days in a row! I baked a cake. It is a little bit on fire."]; }
+  old = P.quest; q = questOf(G); if (q !== old && !q.done) out.push("n|A new daily quest: " + low(D.QUESTS[q.k][0]) + ". " + cap(goalText(P, q)) + "."); return out;
+}
+function questSays(G) { var P = G.P, q = questOf(G); return q.done ? "Done for today. The next one comes tomorrow." : cap(goalText(P, q)) + "." + (q.n > 1 ? " So far: " + Math.min(q.n, goalAt(P, q)) + " of " + q.n + "." : ""); }
+function questPage(G, note) {
+  var P = G.P, q, items = [], n, s; G.run = null; q = questOf(G); if (!q.done && goalAt(P, q) >= q.n) return home(G); s = inARow(G); n = cap(low(D.QUESTS[q.k][0])) + ". " + questSays(G);
+  if (!q.done) items.push(B(cap(goalText(P, q)), q.k === "date" ? "date:" + freshDate(P).id : q.k === "cosy" ? "evening:" + Object.keys(P.rooms)[0] : HALL[q.k], "n", true), B("I would like another quest", "newquest", "g"), X("The prize today: " + coins(questPrize(s + 1)) + " and " + ((s + 1) % 7 ? 2 : 10) + " hearts."));
+  items.push(X(s ? count(s, "day") + " in a row. Your best: " + count(P.qbest, "day") + "." : "Do a quest every day, and the prize grows. The seventh day in a row brings 50,000 dollars more."), X(count(P.cnt.quests || 0, "daily quest") + " done in all."), B("Home", "home", "b", !!q.done));
+  go(G, "quest", { title: "The daily quest", back: "home", lines: [n].concat(q.done ? [] : [D.QUESTS[q.k][1]]), items: items }); return [H, help((note ? note + " " : "") + n + (q.done ? "" : " " + D.QUESTS[q.k][1]))];
 }
 
 // ---- Dates ------------------------------------------------------------------------------------------------------------------------------
@@ -666,12 +693,13 @@ function signin(G, t) { G.P = null; G.run = null; G.live = null; if (!G.S.adult)
 function start(G) { var cur = G.store.players[G.store.current]; if (G.S.adult && cur && !cur.pin && G.S.stay) return signedIn(G, cur); return signin(G); }
 function signedIn(G, p) { G.P = p; G.news = []; G.run = null; G.store.current = G.store.last = p.id; dirty(G); return [{ track: null }].concat(home(G, pick(["l|There you are! I missed you.", "l|{you}! I was just thinking of you.", "l|Welcome back, you."]))); }
 function home(G, line) {
-  var P = G.P, n, s = P.stage, items, up; G.run = null; climb(G); up = tellLevels(G); n = next(G);
+  var P = G.P, n, s = P.stage, items, up, qn; G.run = null; climb(G); up = tellLevels(G); n = next(G);
   if (up && up.big) return scene(G, "chapter", "Chapter " + up.big / 10 + " is done", (line ? [line] : []).concat(up.lines), [B("Go on", "home", "n", true), B("Your levels", "levels", "t")], { back: "home", pic: s === 5 ? "party" : "lanterns", amb: "amb_garden" }).concat(up.big === 100 ? badge(G, "lv100") : up.big === LEVELS_ALL ? badge(G, "lv200") : []);
+  qn = questNews(G); if (qn.length) up = { lines: (up ? up.lines : []).concat(qn) }; climb(G); n = next(G);
   items = [B("Next: " + low(n[0]), n[1], "n", true), B("Go on a date", "dates", "1"), B("Talk with " + P.love.name, "talk", "2"), B("The Hall of Games", "games", "3"), B("The gift shop", "shop", "4"), B("Things to do together", "todo", "a")];
   if (s === 4) items.push(B("Plan the wedding", "wedding", "5")); if (s === 5) items.push(B("Your home and your future", "future", "5"), B("Your family", "family", "6")); if (s === 5 && P.home) items.push(B("Decorate your home", "decor", "d")); if (bedroomOpen(G)) items.push(B("Behind the bedroom door", "bedroom", "7"));
-  items.push(B("The memory book", "book", "8"), B("Badges", "badges", "9"), B("Your levels", "levels", "t"), B("Your progress", "progress", "p"), B("Your money", "money", "m"), B("What you both look like", "looks", "l"), B("All the sound effects", "effects", "e"), B("The two of you: names and PIN", "about", "y"), B("Save your progress", "save", "v"), B("Settings", "settings", "s"), B("Help", "help", "h"), B("Sign out", "signout", "o")); if (G.plat.canQuit) items.push(B("Save and quit", "quit", "q"));
-  var goal = s < 3 ? D.STAGE_AT[s + 1] : s === 3 ? D.STAGE_AT[4] : 0, info = D.STAGES[s] + ". " + count(P.hearts, "heart") + (goal > P.hearts ? ", and at " + goal + " something happens" : "") + ". " + coins(P.coins) + ". " + (P.lv > LEVELS_ALL ? "" : "Level " + P.lv + " of 200: ") + goalSays(G); var ev = scene(G, "home", pairName(P), (line ? [line] : []).concat(up ? up.lines : []), items, { back: null, pic: s === 5 && P.home ? "house" : "lanterns", amb: "amb_garden" }); G.page.lines.push(info); if (!line && !up) ev.push(help(pairName(P) + ". " + info)); return ev;
+  items.push(B("The memory book", "book", "8"), B("Badges", "badges", "9"), B("The daily quest: " + (P.quest.done ? "done for today" : low(goalText(P, P.quest))), "quest", "u"), B("Your levels", "levels", "t"), B("Your progress", "progress", "p"), B("Your money", "money", "m"), B("What you both look like", "looks", "l"), B("All the sound effects", "effects", "e"), B("The two of you: names and PIN", "about", "y"), B("Save your progress", "save", "v"), B("Settings", "settings", "s"), B("Help", "help", "h"), B("Sign out", "signout", "o")); if (G.plat.canQuit) items.push(B("Save and quit", "quit", "q"));
+  var goal = s < 3 ? D.STAGE_AT[s + 1] : s === 3 ? D.STAGE_AT[4] : 0, info = D.STAGES[s] + ". " + count(P.hearts, "heart") + (goal > P.hearts ? ", and at " + goal + " something happens" : "") + ". " + coins(P.coins) + ". " + (P.lv > LEVELS_ALL ? "" : "Level " + P.lv + " of 200: ") + goalSays(G); var ev = scene(G, "home", pairName(P), (line ? [line] : []).concat(up ? up.lines : []), items, { back: null, pic: s === 5 && P.home ? "house" : "lanterns", amb: "amb_garden" }); G.page.lines.push(info); if (!line && !up) ev.push(help(pairName(P) + ". " + info)); return ev.concat(P.cnt.quests ? badge(G, "quest1") : [], P.qbest >= 7 ? badge(G, "quest7") : [], P.cnt.quests >= 30 ? badge(G, "quest30") : []);
 }
 function entry(id, label, value, submit, o) { return Object.assign({ t: "entry", id: id, label: label, value: value || "", submit: submit, max: 24 }, o || {}); }
 var FLOW = ["newname", "newsex", "newcalling", "newlook", "newlsex", "newlcalling", "newlname", "newllook", "newbegin", "newtwo", "newpin"];
@@ -718,6 +746,7 @@ var HELP = ["Moonlight Love is a romantic fantasy for adults, 18 and older. Two 
   "On the first page, N always does what comes next. You can play the whole story with N and the number keys.",
   "On dates, every answer brings hearts. Every person has a style they like the most: bold, gentle or funny. Listen to what they say, and you will find it out. Hearts bring you from strangers to friends, to sweethearts, and to being madly in love.",
   "There are 200 levels, in twenty chapters. Every level has a goal, such as a date, a dance, or a present, and N leads you there. The first 20 levels are the road to the wedding: at level 15 comes the big question, and level 20 is the wedding day. The other 180 are your married life. Every level pays dollars, and every chapter leaves you a keepsake. On the main page, T tells you your level. If you do not like a goal, take another one there.",
+  "Every day brings a daily quest. U on the main page tells you what it is, and takes you there. The prize grows with every day in a row, and the seventh day pays 50,000 dollars more. If you miss a day, you simply begin again, and nothing is lost. The day changes at midnight, by the clock of your device.",
   "In talks, you ask each other questions. What you learn helps you in the gift shop and in the quiz.",
   "The Hall of Games has trivia, a word search, mixed-up words, a live dance, a dragon flight, the moon harp, pairs of sounds, a potion, riddles, and truth or dare. You win dollars. There is also an adult trivia, and an adult matching game.",
   "Every love story starts with 800,000 dollars of play money. It pays for presents, carriages, activities, the wedding, the honeymoon, your home, and everything in it. On the main page, M tells you how much you have, and P how far you are.",
@@ -809,7 +838,7 @@ function act3(G, cmd, arg, value, values) {
     case "shop": return shop(G); case "buy": return buy(G, arg);
     case "wedding": return wedding(G); case "wed": return wed(G, arg); case "wedpick": g = arg.split("-"); return wed(G, g[0], g[1]); case "wedown": return wed(G, arg, "own", values.idea); case "weddrop": return wed(G, arg, "drop"); case "extras": return extras(G); case "vows": return vows(G); case "vowok": return P.stage === 4 ? setVow(G, values.vow, values.lvow) : home(G); case "vowpick": return P.stage === 4 ? setVow(G, D.VOWS[+arg]) : home(G); case "lvowpick": return P.stage === 4 ? setVow(G, "", fill(P, D.LVOWS[+arg] || "")) : home(G); case "ceremony": return ceremony(G, arg); case "honeymoon": return honeymoon(G, arg || undefined); case "honeyown": return honeymoon(G, "own", values.idea);
     case "decor": return decor(G); case "themes": return themes(G, arg); case "theme": case "taketheme": case "color": case "light": return deco(G, cmd, arg); case "room": return roomPage(G, arg); case "piece": return piece(G, arg); case "evening": return evening(G, arg);
-    case "todo": return todo(G); case "do": return doIt(G, arg); case "money": return money(G); case "levels": return levels(G); case "newgoal": return newGoal(G); case "code": return useCode(G, values.code); case "progress": return progress(G); case "looks": go(G, "looks"); return [H, snd("page", 0, 0.6), help(lookText(P, "you") + " " + lookText(P, "love"))];
+    case "todo": return todo(G); case "do": return doIt(G, arg); case "money": return money(G); case "levels": return levels(G); case "newgoal": return newGoal(G); case "quest": return questPage(G); case "newquest": t = questOf(G); if (!t.done && goalAt(P, t) < t.n) newQuest(G, t.day, t.k); return questPage(G, "Here is another quest."); case "code": return useCode(G, values.code); case "progress": return progress(G); case "looks": go(G, "looks"); return [H, snd("page", 0, 0.6), help(lookText(P, "you") + " " + lookText(P, "love"))];
     case "looksok": n = clean(values.special, 80); t = clean(values.lspecial, 80); if (!grownUp(n + " " + t)) return [snd("bad"), help("Everybody in this tale is a grown-up.")]; P.special = n; P.lspecial = t; dirty(G); return home(G, "l|Let me look at you. Yes. That is you.");
     case "doctors": return doctors(G, arg); case "doctor": return doctor(G); case "askdoc": return askDoctor(G, arg); case "craving": return craving(G, arg);
     case "homes": return homes(G); case "home1": return buyHome(G, arg); case "future": return future(G); case "dream": return dream(G, arg); case "pass": return passPage(G, clamp(+arg || 1, 1, 12));
@@ -841,11 +870,11 @@ function settle(G, ev) {
 function picture(G) {
   var P = G.P, L = G.live, s = { kind: G.page.pic || (P ? "lanterns" : "title"), stage: P ? P.stage : 3, me: P ? P.sex : "woman", love: P ? P.love.sex : "man", mc: P ? P.calling : "bard", lc: P ? P.love.calling : "knight" };
   if (L) { s.kind = L.k; s.last = L.last; if (L.k === "search") { s.g = L.g; s.r = L.r; s.c = L.c; s.mark = L.mark; s.lines = L.lines; } else { s.cue = L.k === "harp" ? L.lit : L.cue; s.streak = L.streak; } return s; }
-  if (/^(settings|help|book|badges|facts|sounds|pin|remove|askremove|about|money|progress|levels|looks|effects|newlook|newllook)$/.test(G.page.id)) return null; s.look = P ? P.look : null; s.llook = P ? P.llook : null; if (s.kind === "room") { var q = G.run && G.run.q ? G.run.q : P.rooms[G.page.room]; if (!q) s.kind = "house"; else { s.room = G.run && G.run.room ? G.run.room : G.page.room; s.wall = D.THEMES[q.t][10]; s.floor = D.THEMES[q.t][11]; s.acc = (D.COLORS[q.c] || D.COLORS[6])[1]; s.light = q.l; s.p = q.p || []; } } if (s.kind === "house") { s.home = P.home; s.kids = P.kids.filter(function (c) { return age(P, c) < 18; }).slice(0, 8).map(function (c) { return age(P, c); }); } if (s.kind === "cradle") s.babies = P.birth ? P.birth.length : P.belly ? (P.belly.told ? P.belly.n : 1) : Math.min(4, P.kids.filter(function (c) { return age(P, c) < 2; }).length) || 1; return s;
+  if (/^(settings|help|book|badges|facts|sounds|pin|remove|askremove|about|money|progress|levels|quest|looks|effects|newlook|newllook)$/.test(G.page.id)) return null; s.look = P ? P.look : null; s.llook = P ? P.llook : null; if (s.kind === "room") { var q = G.run && G.run.q ? G.run.q : P.rooms[G.page.room]; if (!q) s.kind = "house"; else { s.room = G.run && G.run.room ? G.run.room : G.page.room; s.wall = D.THEMES[q.t][10]; s.floor = D.THEMES[q.t][11]; s.acc = (D.COLORS[q.c] || D.COLORS[6])[1]; s.light = q.l; s.p = q.p || []; } } if (s.kind === "house") { s.home = P.home; s.kids = P.kids.filter(function (c) { return age(P, c) < 18; }).slice(0, 8).map(function (c) { return age(P, c); }); } if (s.kind === "cradle") s.babies = P.birth ? P.birth.length : P.belly ? (P.belly.told ? P.belly.n : 1) : Math.min(4, P.kids.filter(function (c) { return age(P, c) < 2; }).length) || 1; return s;
 }
 function view(G) { var v = view2(G); v.scene = picture(G); return v; }
 return { VERSION: VERSION, NAME: NAME, NOT_SAVED: "Your tale could not be saved. Is this device full?", ROLES: D.ROLES, PIPER_VOICES: D.PIPER_VOICES, newGame: newGame, view: view, picture: picture, autoKey: function (G) { return G.live ? K.autoKey(G.live) : null; },
-  test: { next: next, goalOf: goalOf, goalAt: goalAt, climb: climb, setGoal: setGoal, possible: possible, PLAYFUL: PLAYFUL, coins: coins, isDeveloper: isDeveloper, lookText: lookText, grownUp: grownUp, age: age, bedroomOpen: bedroomOpen },
+  test: { next: next, goalOf: goalOf, goalAt: goalAt, climb: climb, questOf: questOf, today: today, setGoal: setGoal, possible: possible, PLAYFUL: PLAYFUL, coins: coins, isDeveloper: isDeveloper, lookText: lookText, grownUp: grownUp, age: age, bedroomOpen: bedroomOpen },
   start: function (G) { return settle(G, start(G)); }, act: function (G, a, v, vs) { return settle(G, act2(G, a, v, vs)); }, key: function (G, k) { return settle(G, key2(G, k)); }, tick: function (G, dt, busy) { return settle(G, tick(G, dt, busy)); } };
 })();
 if (typeof module !== "undefined") module.exports = MV;
