@@ -113,6 +113,8 @@ press("1", 0.6); h = press("1", 0.8); must(h and h[1].startswith("1. Walk"), "th
 press("a", 0.8); press("3", 0.8); look("horseback"); press("2", 0.8); look("horseback"); press("n", 0.8)
 # A role play, and stopping it
 press("7", 0.8); press("2", 0.8); look("royal"); press("1", 0.8); press("1", 0.8); look("royal"); h = press("s", 0.8); must(h and "Close together" in frame().get_name(), "S stops the role play"); press("n", 0.8)
+# The massage
+press("7", 0.8); h = press("m", 0.8); must(h and h[1].startswith("1. I massage"), "the massage: " + str(h)); look("A full body massage"); press("2", 0.8); look("Choose the oil"); press("1", 0.8); look("The neck and the shoulders"); press("1", 0.8); look("The back"); press("s", 0.8); press("n", 0.8)
 # The costume closet: the hangers, putting a costume on, and one of your own
 press("7", 0.8); h = press("k", 0.8); must(h and h[1].startswith("1. Silk"), "the first section is heard: " + str(h)); look("The costume closet"); h = press("2", 0.8); must(h and h[1].startswith("1. The leather harness"), "the first hanger is heard: " + str(h)); look("Leather"); press("1", 0.8); look("The leather harness"); h = press("1", 0.8); must(h and h[1].startswith("N. Play"), "wearing it: " + str(h)); look("The leather harness"); press("c", 0.8); h = press("w", 0.8); must(h and h[1] == "Describe the costume", "the field has a name: " + str(h)); look("Make up your own"); press("Escape", 0.6); press("b", 0.8); press("b", 0.8); look("Ann and Rowan")
 # The word search: every letter is said, and the moving picture is silent

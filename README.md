@@ -33,6 +33,9 @@ When the two are madly in love, there are eight role plays, in three moods, and 
 words: flirting, kissing, undressing, closeness. Then you decide: close the door, or go all the way, in a love scene like in
 a romance novel. H slows down and S stops, always. In Settings, you can choose one of the two for good, or hide the bedroom.
 
+The full body massage goes from the neck to the toes, with seven oils and a choice for every part. You give it, you get it,
+or you take turns.
+
 The costume closet holds 30 shameless costumes, for either of the two: silk and lace, leather and latex, creatures of the
 night, naughty uniforms, and barely anything. You can make up your own, or let the closet surprise you both. The role
 plays know what you wear, and at the end, somebody has to take it off. There are no pictures of the costumes, only words.
@@ -60,7 +63,7 @@ Everything stays on your device.
 
 The people speak with Piper AI voices on Windows and Linux. Each voice downloads the first time, 60 to 120 MB. On
 Android, or if you like it better, the phone's or computer's own voices speak, or your screen reader does. All sounds
-and all music are made by the game itself, uncompressed: 24-bit, 48,000 samples a second, in stereo. There are 168 of them, and
+and all music are made by the game itself, uncompressed: 24-bit, 48,000 samples a second, in stereo. There are 173 of them, and
 the story brings them along: horses, corks, rain, a creaking bed, drums. E on the main page plays them one by one.
 
 ## Install
