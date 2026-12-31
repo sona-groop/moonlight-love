@@ -295,11 +295,12 @@ class Booth {
   // Lines that will be needed soon are made ahead of time.
   pre(texts, who) { if (this.win.S.voicesOn && this.usePiper()) for (const t of texts) this.synth(t, who).catch(() => {}); }
   // A sound in the line: it waits for the words before it.
-  after(name) { this.queue.push({ sound: name }); this.pump(); }
+  // A soft one only opens the scene: after a second, the story goes on over it.
+  after(name, soft) { this.queue.push({ sound: name, soft: soft }); this.pump(); }
   add(text, who, urgent) {
     if (!this.win.S.voicesOn) { this.win.say(text); return; }
     if (urgent) { this.queue = this.queue.filter(q => q.urgent); if (this.cur && this.curItem && !this.curItem.urgent) { const c = this.cur; this.cur = null; this.win.sounds.halt(c); } this.queue.push({ text, who, urgent: true }); }
-    else { if (this.queue.length >= 14) { const i = this.queue.findIndex(q => !q.urgent); if (i >= 0) this.queue.splice(i, 1); } this.queue.push({ text, who }); }
+    else { if (this.queue.length >= 40) { const i = this.queue.findIndex(q => !q.urgent); if (i >= 0) this.queue.splice(i, 1); } this.queue.push({ text, who }); }
     this.pump();
   }
   busy() { return this.playing || this.queue.length > 0; }
@@ -313,13 +314,14 @@ class Booth {
     if (this.playing) return; this.playing = true; const my = this.token;
     while (this.queue.length && my === this.token) {
       const item = this.queue.shift(); this.curItem = item;
+      if (item.sound && item.soft) { const so = this.win.sounds; if (so.ok && this.win.S.sounds) { so.play(item.sound, 0.85); await this.wait(new Promise(() => {}), 1100); if (my !== this.token) return; } continue; }
       if (item.sound) { const so = this.win.sounds; if (so.ok && this.win.S.sounds) await this.wait(new Promise(res => so.when(item.sound, 8000, () => { if (my !== this.token) { res(); return; } this.cur = so.start(so.path(item.sound), this.win.S.volume / 100, res); if (!this.cur) res(); }, res)), 33000); if (my !== this.token) return; if (this.cur) { const c = this.cur; this.cur = null; so.halt(c); } continue; }
       this.win.status(item.text);
       const r = this.role(item.who), rate = this.win.S.voiceRate * r.rate, kind = this.voiceKind(), lim = this.limit(item.text, rate) + 4000;
       let said = false;
       try {
         if (kind === "piper") {
-          if (this.queue[0] && this.queue[0].text) this.synth(this.queue[0].text, this.queue[0].who).catch(() => {});
+          const nx = this.queue.find(q => q.text); if (nx) this.synth(nx.text, nx.who).catch(() => {});
           // A line not made yet (the first time, or while a voice downloads) is said by the computer voice instead of keeping the game waiting.
           const path = await this.wait(this.synth(item.text, item.who), 6000);
           if (my !== this.token) return;
@@ -398,7 +400,7 @@ class Win {
       if (e.hush) { this.booth.stop(); this.speaker.stop(); }
       if (e.sound) this.sounds.play(e.sound, e.vol, e.pan, e.force);
       if (e.loop) this.sounds.loop(e.loop, e.name, e.level);
-      if (e.after) this.booth.after(e.after);
+      if (e.after) this.booth.after(e.after, e.soft);
       if (e.status) this.status(e.status);
       if (e.prep) this.sounds.prep(e.prep);
       if (e.pre) this.booth.pre(e.pre, e.who);
@@ -527,7 +529,7 @@ async function selfTest(w) {
   w.act("honeymoon"); await shot("f4-honeymoon"); for (let i = 0; i < 5; i++) press(/^2\. /); must(G.P.honey, "the honeymoon"); w.act("home1:tree"); w.act("decor"); press(/^1\. The bedroom/); await shot("f4-themes"); for (const t of ["1", "3", "5", "8"]) { w.act("theme:" + t); await shot("f4-theme" + t); } press(/^1\. Yes/); press(/^3\. /); press(/^2\. /); must(G.P.rooms.bedroom, "decorated"); await shot("f4-room"); press(/^1\. Buy/); for (const q of ["living", "kitchen", "bath", "dining", "nursery", "music", "garden"]) { if (!MVD.ROOMS.some(z => z[0] === q)) continue; w.act("themes:" + q); w.act("theme:" + q.length); w.act("taketheme"); w.act("color:" + q.length); w.act("light:" + q.length % 3); await shot("f4-room-" + q); } w.act("future"); await shot("f4-future"); w.act("family"); press(/^H\. Have/); press(/Quadruplets/); w.act("doctors"); press(/^3\. /); must(w.view.id === "doctor", "the doctor"); await shot("f4-doctor"); press(/^3\. Ask/); G.P.belly.crave = 1; w.act("craving"); press(/^2\. /); must(w.view.id === "craved", "the craving"); w.act("listen"); await shot("f4-four"); for (let i = 0; i < 9; i++) { w.act("pass:1"); fast(); } must(G.P.birth && G.P.birth.length === 4, "four babies"); w.act("naming"); await shot("f4-names"); type("baby0", "Marigold"); press(/^These are/); must(G.P.kids.length === 4 && G.P.kids[0].n === "Marigold", "named"); w.act("family"); await shot("f4-family"); fast();
   w.act("bedroom"); await shot("f5-bedroom"); press(/^1\. /); press(/^1\. /); press(/^2\. /); await shot("f5-play"); press(/^1\. /); press(/^2\. /); must(w.view.id === "rpdoor", "the door asks"); press(/^2\. Go all/); press(/^1\. /); press(/^1\. /); must(w.view.id === "fade" && G.P.badges.way, "all the way"); G.S.way = "close"; fast(); w.act("own"); press(/^Go on/); press(/^2\. /); type("line", "I sing for you"); press(/^Say it/); await shot("f5-own"); press(/^Blow out/); must(G.P.badges.author, "an own role play"); fast(); w.act("bedroom"); press(/^K\. The costume closet/); await shot("f5-closet"); press(/^1\. Silk/); await shot("f5-rack"); press(/^1\. /); press(/^1\. I wear/); press(/^N\. Play/); press(/^1\. /); press(/^1\. /); press(/^2\. /); press(/^1\. /); press(/^2\. /); must(w.view.id === "rpundress", "the costume comes off"); await shot("f5-undress"); press(/^2\. /); must(w.view.id === "fade", "and the door closes"); fast();
   for (const n of ["search:love", "dance", "flight", "harp"]) { w.act("play:" + n); await play(n.split(":")[0]); } w.act("play:dance"); await pause(60); w.run(MV.key(G, "escape")); must(!G.live, "Escape stops the dance");
-  for (const a of ["triviapage", "trivia:all", "riddles", "mixed", "pairs", "card:0", "match", "mcard:0", "todo", "do:ride", "do:ride-1", "money", "progress", "looks", "potion", "drop:1", "dare", "dare:truth", "dare:dice", "words", "sounds", "shop", "talk", "facts", "letter", "book", "badges", "about", "help", "settings", "home"]) { w.act(a); fast(); await shot("f8-" + a.replace(":", "-")); }
+  for (const a of ["triviapage", "trivia:all", "riddles", "mixed", "pairs", "card:0", "match", "mcard:0", "todo", "do:ride", "do:ride-1", "money", "progress", "looks", "effects", "effects:3", "effect:kiss", "potion", "drop:1", "dare", "dare:truth", "dare:dice", "words", "sounds", "shop", "talk", "facts", "letter", "book", "badges", "about", "help", "settings", "home"]) { w.act(a); fast(); await shot("f8-" + a.replace(":", "-")); }
   press(/^V\. Save/); must(GLib.file_test(SAVE, GLib.FileTest.EXISTS), "saved"); w.S.contrast = true; w.S.large = true; w.act("talk"); await shot("f9-contrast"); w.S.contrast = false; w.S.large = false; w.act("signout"); await shot("f9-signin"); must(!G.P && w.win.get_focus() === w.widgets[0] && /^Open the love story of Ann and Rowan/.test(w.widgets[0].get_label()), "the tale is first"); w.widgets[0].clicked(); type("pin", "99"); press(/^Open/); must(!G.P, "a wrong PIN"); type("pin", "12"); press(/^Open/); must(G.P && G.P.kids.length === 4, "signed in again"); fast();
   must(!w.errors, "errors in the game's clock"); if (TEST_AUDIO) must(rounds > 0 || speed > 1, "the background sound goes round");
   print("SELFTEST OK stage " + G.P.stage + ", " + G.P.kids.length + " children, " + Object.keys(G.P.badges).length + " badges, " + w.booth.spoken + " lines spoken, the background sound went round " + rounds + " times");

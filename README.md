@@ -60,7 +60,8 @@ Everything stays on your device.
 
 The people speak with Piper AI voices on Windows and Linux. Each voice downloads the first time, 60 to 120 MB. On
 Android, or if you like it better, the phone's or computer's own voices speak, or your screen reader does. All sounds
-and all music are made by the game itself, uncompressed.
+and all music are made by the game itself, uncompressed: 24-bit, 48,000 samples a second, in stereo. There are 168 of them, and
+the story brings them along: horses, corks, rain, a creaking bed, drums. E on the main page plays them one by one.
 
 ## Install
 

@@ -9,6 +9,11 @@ const [dir, www] = ARGV, loop = GLib.MainLoop.new(null, false);
 const text = f => new TextDecoder().decode(GLib.file_get_contents(GLib.build_filenamev([www, f]))[1]);
 const has = n => GLib.file_test(path(n), GLib.FileTest.EXISTS), path = n => GLib.build_filenamev([dir, n + ".wav"]);
 GLib.mkdir_with_parents(dir, 0o755);
+// The sounds of older versions are of no use any more. Only the game's own sound folders, next to this one, are taken away.
+try {
+  const here = Gio.File.new_for_path(dir), kids = f => { const l = [], en = f.enumerate_children("standard::name", Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, null); let i; while ((i = en.next_file(null))) l.push(i.get_name()); en.close(null); return l; };
+  for (const n of kids(here.get_parent())) if (/^sounds-\d+\.\d+\.\d+$/.test(n) && n !== here.get_basename()) { const old = here.get_parent().get_child(n); for (const w of kids(old)) if (/\.wav(\.part)?$/.test(w)) old.get_child(w).delete(null); old.delete(null); }
+} catch (e) { printerr("old sounds: " + e); }
 const urgent = [], idle = []; let S = null, working = false, open = true;
 function load() {
   S = (0, eval)(["sounds.js"].map(text).join("\n;\n") + "\n;MVS");

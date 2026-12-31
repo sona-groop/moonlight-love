@@ -34,10 +34,11 @@ host.on(e => { if (e && e.type === "voice") status(e.text); });
 let ac = null; const sbuf = new Map(), loops = {}; let track = null, wantTrack = null;
 function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: MVS.RATE }); } catch (e) { try { ac = new AudioContext(); } catch (e2) { ac = null; } } } if (ac && ac.state === "suspended") ac.resume(); return ac; }
 function toBuffer(b) { const a = audio(); if (!a) return null; const x = a.createBuffer(2, b.l.length, MVS.RATE); x.copyToChannel(b.l, 0); x.copyToChannel(b.r, 1); return x; }
-// Sounds are kept once made.
+// Sounds are kept once made, up to 260 seconds of them (about 100 MB); then the one not heard for the longest time goes, and is made again when needed.
+const KEEP_SECONDS = 260; let kept = 0;
 function getBuf(name) {
   let b = sbuf.get(name); if (b) { sbuf.delete(name); sbuf.set(name, b); return b; }
-  b = toBuffer(MVS.make(name)); if (b) sbuf.set(name, b); return b;
+  b = toBuffer(MVS.make(name)); if (b) { sbuf.set(name, b); kept += b.duration; for (const [n, o] of sbuf) { if (kept <= KEEP_SECONDS) break; if (n !== name) { sbuf.delete(n); kept -= o.duration; } } } return b;
 }
 function playBuf(buffer, vol, pan, loop) {
   const a = audio(); if (!a || !buffer) return null;
@@ -65,7 +66,7 @@ function loop(ch, name, level) {
 }
 function applyLooks() { document.body.classList.toggle("contrast", !!S.contrast); document.body.classList.toggle("big", !!S.large); }
 // Make the rest of the sounds a little at a time, so none has to wait later.
-function warm() { for (const ch in wanted) if (!loops[ch]) loop(ch, wanted[ch][0], wanted[ch][1]); const names = MVS.SOUND_NAMES.filter(n => !sbuf.has(n)); if (!names.length || !S.sounds || TEST) return; if (!G.live) getBuf(names[0]); setTimeout(warm, 60); }
+function warm() { for (const ch in wanted) if (!loops[ch]) loop(ch, wanted[ch][0], wanted[ch][1]); const names = MVS.SOUND_NAMES.filter(n => !sbuf.has(n)); if (!names.length || !S.sounds || TEST || kept > KEEP_SECONDS - 30) return; if (!G.live) getBuf(names[0]); setTimeout(warm, 60); }
 
 // ---- Speaking: the app's own voice for menus, and the characters' voices --------------------------------------------------
 let alt = false;
@@ -115,11 +116,12 @@ const booth = (() => {
     if (playing) return; playing = true; const my = token;
     while (queue.length && my === token) {
       const item = queue.shift(), lim = item.sound ? 0 : limit(item.text, S.voiceRate * role(item.who).rate); curItem = item;
+      if (item.sound && item.soft) { if (S.sounds && !TEST) { play(item.sound, 0, 0.85); await wait(new Promise(() => {}), 1100); if (my !== token) return; } continue; }
       if (item.sound) { await wait(new Promise(res => { const b = S.sounds && !TEST ? getBuf(item.sound) : null; cur = b ? playBuf(b, S.volume / 100, 0) : null; if (!cur) return res(); cur.onended = res; }), 25000); if (my !== token) return; if (cur) { try { cur.stop(); } catch (e) { /* done */ } cur = null; } continue; }
       if (kind() !== "reader") status(item.text, true);
       try {
         if (usePiper() && !TEST) {
-          if (queue[0] && queue[0].text) synth(queue[0].text, queue[0].who).catch(() => {});
+          { const nx = queue.find(q => q.text); if (nx) synth(nx.text, nx.who).catch(() => {}); }
           const b = await wait(synth(item.text, item.who), 6000); if (my !== token) return;
           if (b && b !== "late" && b !== "failed") await wait(new Promise(res => { cur = playBuf(b, Math.min(1.2, S.volume / 75), 0); if (!cur) return res(); cur.onended = res; }), lim);
           else await wait(system(item.text, item.who), lim);
@@ -135,11 +137,11 @@ const booth = (() => {
     // Lines that will be needed soon are made ahead of time.
     pre(texts, who) { if (S.voicesOn && usePiper() && !TEST) texts.forEach(t => synth(t, who).catch(() => {})); },
     // A sound in the line: it waits for the words before it.
-    after(name) { queue.push({ sound: name }); pump(); },
+    after(name, soft) { queue.push({ sound: name, soft }); pump(); },   // a soft one only opens the scene: after a second, the story goes on over it
     add(text, who, urgent) {
       if (!S.voicesOn) { say(text); return; }
       if (urgent) { for (let i = queue.length - 1; i >= 0; i--) if (!queue[i].urgent) queue.splice(i, 1); if (cur && curItem && !curItem.urgent) { try { cur.stop(); } catch (e) { /* done */ } } queue.push({ text, who, urgent: true }); }
-      else { if (queue.length >= 14) queue.splice(queue.findIndex(q => !q.urgent), 1); queue.push({ text, who }); }
+      else { if (queue.length >= 40) queue.splice(queue.findIndex(q => !q.urgent), 1); queue.push({ text, who }); }
       pump();
     },
     busy: () => playing || queue.length > 0,
@@ -153,7 +155,7 @@ function run(evs) {
     if (e.hush) { booth.stop(); hush(); }
     if (e.sound) play(e.sound, e.pan, e.vol, e.force);
     if (e.loop) loop(e.loop, e.name, e.level);
-    if (e.after) booth.after(e.after);
+    if (e.after) booth.after(e.after, e.soft);
     if (e.status) status(e.status, !!G.live);   // in the live games, the screen reader stays quiet
     if (e.pre) booth.pre(e.pre, e.who);
     if (e.track !== undefined) playTrack(e.track);
@@ -241,8 +243,9 @@ window.appSelfTest = async () => {
   act("bedroom"); await shot("w5-bedroom"); click(/^1\. /); click(/^1\. /); click(/^2\. /); click(/^1\. /); click(/^2\. /); must(shownId === "rpdoor", "the door asks"); click(/^2\. Go all/); click(/^1\. /); click(/^1\. /); must(shownId === "fade" && G.P.badges.way, "all the way"); G.S.way = "close"; act("own"); click(/^Go on/); click(/^2\. /); type("line", "I sing for you"); click(/^Say it/); await shot("w5-own"); click(/^Blow out/); must(G.P.badges.author, "an own role play"); act("bedroom"); click(/^K\. The costume closet/); click(/^1\. Silk/); click(/^1\. /); click(/^1\. I wear/); click(/^N\. Play/); click(/^1\. /); click(/^1\. /); click(/^2\. /); click(/^1\. /); click(/^2\. /); must(shownId === "rpundress", "the costume comes off"); click(/^2\. /); must(shownId === "fade", "and the door closes");
   for (const n of ["search:love", "dance", "flight", "harp"]) { act("play:" + n); await live(n.split(":")[0]); }
   act("play:dance"); { const L = G.live; let n = 0; while (!L.cue && n++ < 5000) run(MV.tick(G, 0.02, false)); const b = [...document.querySelectorAll("main button")].find(x => x.textContent.toLowerCase() === L.cue); b.dispatchEvent(new PointerEvent("pointerdown", { button: 0 })); b.click(); must(L.right === 1, "touch counts once"); press("Escape"); must(!G.live, "Escape stops"); }
-  for (const a of ["triviapage", "trivia:all", "riddles", "mixed", "pairs", "card:0", "match", "mcard:0", "todo", "do:ride", "do:ride-1", "money", "progress", "looks", "potion", "drop:1", "dare", "dare:truth", "dare:dice", "words", "sounds", "shop", "talk", "facts", "letter", "book", "badges", "about", "help", "settings", "home"]) { act(a); await shot("w6-" + a.replace(":", "-")); }
+  for (const a of ["triviapage", "trivia:all", "riddles", "mixed", "pairs", "card:0", "match", "mcard:0", "todo", "do:ride", "do:ride-1", "money", "progress", "looks", "effects", "effects:3", "effect:kiss", "potion", "drop:1", "dare", "dare:truth", "dare:dice", "words", "sounds", "shop", "talk", "facts", "letter", "book", "badges", "about", "help", "settings", "home"]) { act(a); await shot("w6-" + a.replace(":", "-")); }
   { const b = MVS.make("bells"); let m = 0; for (const x of b.l) m = Math.max(m, Math.abs(x)); must(m > 0.1 && m <= 1, "the bells, " + m); }
+  if (audio()) { for (const n of MVS.SOUND_NAMES) must(getBuf(n), "made: " + n); let sec = 0; sbuf.forEach(b => { sec += b.duration; }); must(sec <= KEEP_SECONDS && Math.abs(sec - kept) < 0.1 && sbuf.has(MVS.SOUND_NAMES[MVS.SOUND_NAMES.length - 1]), "the sounds stay within their memory: " + sec + ", " + kept); }
   act("save"); must(JSON.parse(localStorage.getItem(KEY)).players[G.P.id].kids.length === 4, "saved"); act("signout"); await shot("w7-signin"); must(/^Open the love story of Ann and Rowan/.test(document.activeElement.textContent), "the tale is first"); document.activeElement.click(); type("pin", "99"); click(/^Open/); must(!G.P, "a wrong PIN"); type("pin", "12"); click(/^Open/); must(G.P && G.P.kids.length === 4, "signed in again");
   return "OK stage " + G.P.stage + ", " + G.P.kids.length + " children, " + Object.keys(G.P.badges).length + " badges";
 };

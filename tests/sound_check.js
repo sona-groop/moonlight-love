@@ -18,4 +18,6 @@ const t0 = Date.now();
 for (const n of MVS.SOUND_NAMES) check(n, MVS.make(n));
 const fmt = Buffer.from(MVS.wavBytes(MVS.make("click")).slice(0, 44));
 console.log(MVS.SOUND_NAMES.length + " sounds, " + total.toFixed(0) + " seconds. WAV: " + fmt.toString("ascii", 0, 4) + " " + fmt.readUInt16LE(22) + " channels, " + fmt.readUInt32LE(24) + " Hz, " + fmt.readUInt16LE(34) + "-bit, format " + fmt.readUInt16LE(20) + " (1 = uncompressed PCM). Made in " + (Date.now() - t0) + " ms.");
+// Every effect is on a shelf to listen to, and every word in the story leads to a real sound
+const shelf = MVS.SHOW.flatMap(x => x[1].map(e => e[0])), names = new Set(MVS.SOUND_NAMES); for (const n of shelf) if (!names.has(n) || shelf.filter(x => x === n).length > 1) { bad++; console.log("BAD  on the shelf: " + n); }
 if (bad) { console.log(bad + " sounds are wrong"); process.exitCode = 1; }
