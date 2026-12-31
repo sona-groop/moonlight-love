@@ -17,6 +17,9 @@ The game asks for your age first. Everybody who falls in love in it is a grown-u
 - Twenty dates, from the Lantern Market to breakfast on a cloud, and four ways to get there. Your answers matter: some hearts love a bold word,
   some a gentle one, and some love to laugh.
 - Ten things to do together, from a day at the spa to a night in a tent, each with choices.
+- 200 levels in twenty chapters, each with a goal and a prize. The first 20 are the road to the wedding: the big question
+  comes at level 15, and level 20 is the wedding day. The other 180 are the married life. Every chapter leaves you a keepsake.
+  T on the first page tells your level, and you can swap a goal that you do not like.
 - Talks with twelve questions, a quiz about each other, presents, and love letters.
 - The big question, and a wedding as you dream it: nine things to decide, a dream book with eight more, your own
   ideas everywhere, and vows that both of you can write. Then a honeymoon, planned step by step.
@@ -81,5 +84,7 @@ Every release has:
 `node tests/test_game.js` plays whole tales: every date, every role play, every game, the wedding, one to four babies,
 two players, and broken saves. The other files in `tests` run the windows on a hidden screen, check what a screen reader
 gets, and try the Linux download on each Linux family.
+
+Developers: Carol and Josh (jhdrummer3).
 
 Copyright (C) 2026 Carol and Josh (jhdrummer3). GNU AGPL version 3 or later.
