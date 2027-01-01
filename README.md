@@ -20,7 +20,7 @@ The game asks for your age first. Everybody who falls in love in it is a grown-u
 - 200 levels in twenty chapters, each with a goal and a prize. The first 20 are the road to the wedding: the big question
   comes at level 15, and level 20 is the wedding day. The other 180 are the married life. Every chapter leaves you a keepsake.
   T on the first page tells your level, and you can swap a goal that you do not like.
-- A daily quest: something new every day, with a prize that grows for every day in a row. U on the first page takes you there.
+- A daily quest: one easy thing, something new every day, with a prize that grows for every day in a row. U on the first page takes you there.
 - Talks with twelve questions, a quiz about each other, presents, and love letters.
 - The big question, and a wedding as you dream it: nine things to decide, a dream book with eight more, your own
   ideas everywhere, and vows that both of you can write. Then a honeymoon, planned step by step.

@@ -10,7 +10,7 @@
 // Events: { sound, pan, vol }  { say, who, urgent }  { status }  { track }  { hush }  { quit }  { loop, name, level }  { after }
 "use strict";
 var MV = (function () {
-var VERSION = "2.4.0", NAME = "Moonlight Love", D = MVD, K = MVK, rng = K.rng, say = K.say, snd = K.snd, H = { hush: true };
+var VERSION = "2.4.1", NAME = "Moonlight Love", D = MVD, K = MVK, rng = K.rng, say = K.say, snd = K.snd, H = { hush: true };
 function help(t) { return { say: t, who: "help", urgent: true }; }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function low(s) { return s.charAt(0).toLowerCase() + s.slice(1); }

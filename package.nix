@@ -5,7 +5,7 @@
 
 stdenv.mkDerivation {
   pname = "moonlight-love";
-  version = "2.4.0";
+  version = "2.4.1";
   src = lib.cleanSource ./.;
   nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ];
   buildInputs = [ gjs gtk3 at-spi2-core libsoup_3 glib-networking gsettings-desktop-schemas
